@@ -201,6 +201,49 @@
   }
   @keyframes rip{ to{ transform:translate(-50%,-50%) scale(30); opacity:0; } }
 
+  /* ---------- nền video (tùy chọn: thêm file bg.mp4) ---------- */
+  .bgvid{ position:fixed; inset:0; width:100%; height:100%; object-fit:cover; z-index:0; }
+  .bgvid[hidden]{ display:none; }
+  .bgshade{
+    position:fixed; inset:0; z-index:0; pointer-events:none; opacity:0; transition:opacity .6s;
+    background:radial-gradient(120% 90% at 50% 40%, rgba(0,0,0,.15) 30%, rgba(0,0,0,.7) 100%);
+  }
+  body.has-video .bgshade{ opacity:1; }
+
+  /* ---------- Hồ sơ lập trình ---------- */
+  .chip{
+    margin-top:12px; padding:8px 16px; border-radius:99px; font-size:12.5px; color:var(--muted);
+    background:rgba(255,255,255,.05); border:1px solid var(--line); transition:color .2s, border-color .2s;
+  }
+  .chip:hover{ color:var(--ink); border-color:rgba(248,250,252,.4); }
+  .dev{ margin-top:10px; text-align:left; border-radius:16px; background:rgba(255,255,255,.06); border:1px solid var(--line); }
+  .dev summary{
+    list-style:none; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:12px;
+    padding:14px 16px; font-weight:600; font-size:15px; border-radius:16px;
+  }
+  .dev summary::-webkit-details-marker{ display:none; }
+  .dev summary small{ color:var(--muted); font-weight:400; font-size:12.5px; margin-left:auto; }
+  .dev summary::after{ content:"+"; color:var(--muted); font-size:18px; line-height:1; }
+  .dev[open] summary::after{ content:"–"; }
+  .dev-body{ padding:2px 16px 16px; display:flex; flex-direction:column; gap:14px; }
+  .about-list{ display:grid; grid-template-columns:auto minmax(0,1fr); gap:6px 14px; font-size:13.5px; }
+  .about-list[hidden]{ display:none; }
+  .about-list dt{ color:var(--muted); }
+  .about-list dd{ overflow-wrap:anywhere; }
+  .gh-stats{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+  .tile{ padding:10px 6px; text-align:center; border-radius:12px; background:rgba(255,255,255,.06); border:1px solid var(--line); }
+  .tile b{ display:block; font-family:var(--font-display); font-size:20px; line-height:1.1; font-variant-numeric:tabular-nums; }
+  .tile small{ font-size:11px; color:var(--muted); }
+  .langs{ display:flex; flex-direction:column; gap:8px; }
+  .lang{ display:grid; grid-template-columns:84px minmax(0,1fr) 38px; align-items:center; gap:10px; font-size:13px; }
+  .lang span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .lang em{ font-style:normal; color:var(--muted); text-align:right; font-variant-numeric:tabular-nums; }
+  .lbar{ height:6px; border-radius:6px; background:var(--line); overflow:hidden; }
+  .lbar i{ display:block; height:100%; border-radius:6px; background:linear-gradient(90deg,var(--accent-2),var(--accent)); }
+  .dev-note{ font-size:12px; color:var(--muted); }
+  .dev-note:empty{ display:none; }
+  @media (max-width:380px){ .gh-stats{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
   /* ---------- Discord Live Sync ---------- */
   .av-dot{
     position:absolute; right:8px; bottom:8px; width:22px; height:22px; border-radius:50%;
@@ -334,6 +377,8 @@
 <body>
 
   <div class="bg" id="bg" aria-hidden="true"></div>
+  <video class="bgvid" id="bgvid" muted loop playsinline preload="metadata" aria-hidden="true" hidden></video>
+  <div class="bgshade" aria-hidden="true"></div>
   <div class="embers" id="embers" aria-hidden="true"></div>
   <canvas id="trail" aria-hidden="true"></canvas>
 
@@ -386,6 +431,18 @@
           <span class="ico"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M8.6 3.6C4.3 3.6 1 6.4 1 9.9c0 2 1.1 3.8 2.8 5-.1.5-.5 1.6-.6 1.9-.1.3.1.3.2.2.1 0 1.6-1 2.2-1.4.6.2 1.3.3 2 .3h.2c-.1-.4-.2-.8-.2-1.2 0-3.5 3.5-6.3 7.8-6.3.3 0 .5 0 .8 0-.6-3.1-4.1-5.4-7.6-5.4zm-2.6 3.8c.6 0 1 .4 1 1s-.4 1-1 1-1-.4-1-1 .4-1 1-1zm5.2 0c.6 0 1 .4 1 1s-.4 1-1 1-1-.4-1-1 .4-1 1-1zM16 10.4c-3.6 0-6.5 2.4-6.5 5.4S12.4 21.2 16 21.2c.6 0 1.2-.1 1.7-.2.5.3 1.7 1.1 1.8 1.1.1.1.3.1.2-.2-.1-.2-.4-1.1-.5-1.5 1.4-1 2.3-2.5 2.3-4.2 0-3-2.9-5.4-6.5-5.4zm-2.2 3c.5 0 .9.4.9.9s-.4.9-.9.9-.9-.4-.9-.9.4-.9.9-.9zm4.4 0c.5 0 .9.4.9.9s-.4.9-.9.9-.9-.4-.9-.9.4-.9.9-.9z"/></svg></span><span class="txt"><b>WeChat</b><small>Quét mã QR</small></span><span class="arr" aria-hidden="true">→</span>
         </button>
       </nav>
+
+      <button class="chip rise" style="--i:9" id="copyLink" type="button">Sao chép link trang</button>
+
+      <details class="dev rise" style="--i:10" id="dev">
+        <summary><span>Hồ sơ lập trình</span><small id="devSum">GitHub · ngdgnam</small></summary>
+        <div class="dev-body">
+          <dl class="about-list" id="aboutList" hidden></dl>
+          <div class="gh-stats" id="ghStats"></div>
+          <div class="langs" id="langs"></div>
+          <p class="dev-note" id="devNote"></p>
+        </div>
+      </details>
     </section>
   </main>
 
@@ -535,6 +592,82 @@
       };
     }
     connectLanyard();
+
+    /* ---------- nền video: thêm file bg.mp4 (nên nén 1080p, dưới vài MB) vào repo là tự bật ---------- */
+    var vid = $('#bgvid');
+    if (!reduce){
+      vid.addEventListener('canplay', function(){
+        vid.hidden = false; document.body.classList.add('has-video');
+        var p = vid.play(); if (p && p.catch) p.catch(function(){});
+      });
+      vid.addEventListener('error', function(){ vid.hidden = true; document.body.classList.remove('has-video'); });
+      vid.src = 'bg.mp4';
+    }
+
+    /* ---------- sao chép link trang ---------- */
+    var copyL = $('#copyLink');
+    copyL.addEventListener('click', function(){
+      var url = location.href.split('#')[0], old = copyL.textContent;
+      function done(){ copyL.textContent = 'Đã sao chép'; setTimeout(function(){ copyL.textContent = old; }, 1600); }
+      function fb(){
+        var t = document.createElement('textarea'); t.value = url; t.style.position = 'fixed'; t.style.opacity = '0';
+        document.body.appendChild(t); t.select();
+        try { if (document.execCommand('copy')) done(); } catch (e) {}
+        t.remove();
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, fb); else fb();
+    });
+
+    /* ---------- Hồ sơ lập trình (dữ liệu GitHub công khai, tải khi mở mục này) ---------- */
+    var GH_USER = 'ngdgnam';
+    var ABOUT = [];   /* tự điền nếu muốn, ví dụ: [['Hướng đi', 'Bot, Tự động hóa'], ['Đang làm', 'Hệ thống chatbot']] */
+    var dev = $('#dev'), devLoaded = false;
+    function el(tag, cls, text){ var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+    function cacheGet(k){ try { var v = JSON.parse(localStorage.getItem(k)); if (v && Date.now() - v.t < 1800000) return v.d; } catch (e) {} return null; }
+    function cacheSet(k, d){ try { localStorage.setItem(k, JSON.stringify({ t: Date.now(), d: d })); } catch (e) {} }
+    function ghJson(url, key){
+      var c = cacheGet(key); if (c) return Promise.resolve(c);
+      return fetch(url, { headers: { Accept: 'application/vnd.github+json' } })
+        .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function(d){ cacheSet(key, d); return d; });
+    }
+    function loadDev(){
+      if (devLoaded) return; devLoaded = true;
+      var base = 'https://api.github.com/users/' + GH_USER;
+      Promise.all([ghJson(base, 'gh-u'), ghJson(base + '/repos?per_page=100&sort=pushed', 'gh-r')]).then(function(res){
+        var u = res[0], repos = res[1].filter(function(r){ return !r.fork; });
+        var stars = repos.reduce(function(s, r){ return s + (r.stargazers_count || 0); }, 0);
+        var counts = {};
+        repos.forEach(function(r){ if (r.language) counts[r.language] = (counts[r.language] || 0) + 1; });
+        var langs = Object.keys(counts).sort(function(a, b){ return counts[b] - counts[a]; }).slice(0, 5);
+        var total = langs.reduce(function(s, k){ return s + counts[k]; }, 0);
+
+        var rows = ABOUT.slice(), list = $('#aboutList');
+        if (langs.length) rows.unshift(['Ngôn ngữ chính', langs.slice(0, 2).join(' / ')]);
+        rows.forEach(function(r){ list.appendChild(el('dt', null, r[0])); list.appendChild(el('dd', null, r[1])); });
+        list.hidden = !rows.length;
+
+        var gs = $('#ghStats');
+        [['Repo', u.public_repos], ['Sao', stars], ['Theo dõi', u.followers], ['Từ năm', (u.created_at || '').slice(0, 4)]].forEach(function(t){
+          var d = el('div', 'tile'); d.appendChild(el('b', null, String(t[1]))); d.appendChild(el('small', null, t[0])); gs.appendChild(d);
+        });
+
+        var lg = $('#langs');
+        langs.forEach(function(k, i){
+          var row = el('div', 'lang'), bar = el('div', 'lbar'), fill = el('i');
+          fill.style.width = (counts[k] / total * 100) + '%'; fill.style.opacity = String(1 - i * .14);
+          bar.appendChild(fill);
+          row.appendChild(el('span', null, k)); row.appendChild(bar); row.appendChild(el('em', null, Math.round(counts[k] / total * 100) + '%'));
+          lg.appendChild(row);
+        });
+        $('#devNote').textContent = langs.length ? 'Tỷ lệ ngôn ngữ tính theo số repo công khai, không tính fork.' : '';
+        $('#devSum').textContent = u.public_repos + ' repo · ' + u.followers + ' theo dõi';
+      }).catch(function(){
+        devLoaded = false;
+        $('#devNote').textContent = 'Chưa tải được dữ liệu GitHub lúc này. Mở github.com/' + GH_USER + ' để xem trực tiếp.';
+      });
+    }
+    dev.addEventListener('toggle', function(){ if (dev.open) loadDev(); });
 
     /* ---------- dòng chữ tự gõ ---------- */
     var phrases = ['Chào bạn, rất vui được gặp', 'Discord: nguyendangnam_17', 'Instagram: @ngg_nam207', 'GitHub: ngdgnam', 'Bật loa lên nhé'];
