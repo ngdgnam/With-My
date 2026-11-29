@@ -41,7 +41,7 @@
   /* ---------- nền ---------- */
   .bg{
     position:fixed; inset:-6%;
-    background:#050506 url('bg.png') center/cover no-repeat;
+    background:#050506 url('bg.jpg') center/cover no-repeat;
     transform:translate3d(0,0,0) scale(1.04);
     will-change:transform;
     z-index:0;
@@ -201,6 +201,78 @@
   }
   @keyframes rip{ to{ transform:translate(-50%,-50%) scale(30); opacity:0; } }
 
+  /* ---------- con trỏ tùy chỉnh ---------- */
+  html.has-cursor, html.has-cursor *{ cursor:none !important; }
+  .cur-dot, .cur-ring{ position:fixed; left:0; top:0; z-index:100; pointer-events:none; opacity:0; will-change:transform; }
+  .cur-dot{
+    width:8px; height:8px; margin:-4px 0 0 -4px; border-radius:50%;
+    background:var(--accent); box-shadow:0 0 12px 3px rgba(248,250,252,.55);
+  }
+  .cur-ring{
+    width:38px; height:38px; margin:-19px 0 0 -19px; border-radius:50%;
+    border:1.5px solid rgba(248,250,252,.7);
+    transition:width .2s, height .2s, margin .2s, background .2s, border-color .2s;
+  }
+  html.has-cursor .cur-dot, html.has-cursor .cur-ring{ opacity:1; }
+  html.has-cursor .cur-dot.hide, html.has-cursor .cur-ring.hide{ opacity:0; }
+  .cur-ring.hover{ width:58px; height:58px; margin:-29px 0 0 -29px; background:rgba(248,250,252,.1); border-color:#f8fafc; }
+  .cur-ring.down{ width:26px; height:26px; margin:-13px 0 0 -13px; background:rgba(248,250,252,.22); }
+
+  /* ---------- nền video (tùy chọn: thêm file bg.mp4) ---------- */
+  .bgvid{ position:fixed; inset:0; width:100%; height:100%; object-fit:cover; z-index:0; }
+  .bgvid[hidden]{ display:none; }
+  .bgshade{
+    position:fixed; inset:0; z-index:0; pointer-events:none; opacity:0; transition:opacity .6s;
+    background:radial-gradient(120% 90% at 50% 40%, rgba(0,0,0,.15) 30%, rgba(0,0,0,.7) 100%);
+  }
+  body.has-video .bgshade{ opacity:1; }
+
+  /* ---------- Discord Live Sync ---------- */
+  .av-dot{
+    position:absolute; right:8px; bottom:8px; width:22px; height:22px; border-radius:50%;
+    background:#747f8d; border:4px solid #0a090c; z-index:2; transition:background .3s;
+  }
+  .live{
+    margin:0 0 16px; padding:12px; border-radius:16px; text-align:left;
+    background:rgba(255,255,255,.06); border:1px solid var(--line);
+    display:flex; flex-direction:column; gap:10px;
+  }
+  .live[hidden]{ display:none; }
+  .live-top{ display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:13px; font-weight:600; }
+  .live-top .st{ display:inline-flex; align-items:center; gap:8px; min-width:0; }
+  .live-top .st i{ flex:none; width:9px; height:9px; border-radius:50%; background:#747f8d; color:#747f8d; box-shadow:0 0 10px currentColor; transition:background .3s, color .3s; }
+  .live-top small{ font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); font-weight:500; }
+  .live-act{ display:grid; grid-template-columns:52px minmax(0,1fr); gap:12px; align-items:center; }
+  .live-art{
+    width:52px; height:52px; border-radius:12px; overflow:hidden; display:grid; place-items:center;
+    background:rgba(255,255,255,.08); border:1px solid var(--line); color:var(--muted); font-size:11px; font-weight:600;
+  }
+  .live-art img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .live-txt{ min-width:0; display:flex; flex-direction:column; }
+  .live-kind{ font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:#bcbcc6; }
+  .live-name{ font-weight:600; font-size:14.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .live-detail{ font-size:12.5px; color:#c8c8d0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .live-detail:empty{ display:none; }
+  .live-bar{ height:4px; margin-top:6px; border-radius:4px; background:var(--line); overflow:hidden; }
+  .live-bar[hidden]{ display:none; }
+  .live-bar > i{ display:block; height:100%; width:0; background:linear-gradient(90deg,var(--accent-2),var(--accent)); }
+
+  /* ---------- nút bật/tắt nhạc ---------- */
+  .mute{
+    position:fixed; z-index:25; width:42px; height:42px; border-radius:50%;
+    right:max(14px,env(safe-area-inset-right,0px)); bottom:max(14px,env(safe-area-inset-bottom,0px));
+    display:grid; place-items:center; color:var(--ink);
+    background:rgba(10,9,12,.6); border:1px solid var(--line);
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    opacity:0; visibility:hidden; transition:opacity .4s, visibility 0s .4s, border-color .2s;
+  }
+  body.entered .mute{ opacity:1; visibility:visible; transition:opacity .4s .6s, border-color .2s; }
+  .mute:hover{ border-color:var(--accent); }
+  .mute .slash{ display:none; }
+  .mute.off{ color:var(--muted); }
+  .mute.off .slash{ display:inline; }
+  .mute.off .waves{ display:none; }
+
   /* ---------- hiện dần khi vào ---------- */
   .rise{ opacity:0; transform:translateY(16px); }
   body.entered .rise{ animation:rise .7s cubic-bezier(.2,.8,.2,1) forwards; animation-delay:calc(var(--i,0) * 90ms + 150ms); }
@@ -288,6 +360,8 @@
 <body>
 
   <div class="bg" id="bg" aria-hidden="true"></div>
+  <video class="bgvid" id="bgvid" muted loop playsinline preload="metadata" aria-hidden="true" hidden></video>
+  <div class="bgshade" aria-hidden="true"></div>
   <div class="embers" id="embers" aria-hidden="true"></div>
   <canvas id="trail" aria-hidden="true"></canvas>
 
@@ -298,10 +372,27 @@
       <div class="avatar-wrap rise" style="--i:0">
         <div class="avatar-ring"></div>
         <img class="avatar" src="avatar.jpg" alt="Ảnh đại diện GZW_Wolfsamson">
+        <span class="av-dot" id="avDot" hidden></span>
       </div>
 
       <h1 class="name rise" id="name" data-text="GZW_Wolfsamson" style="--i:1">GZW_Wolfsamson</h1>
       <div class="tagline rise" style="--i:2"><span class="type" id="type" aria-live="off"></span></div>
+
+      <section class="live rise" style="--i:3" id="live" aria-live="polite" aria-label="Trạng thái Discord" hidden>
+        <div class="live-top">
+          <span class="st"><i id="liveDot"></i><span id="liveText">Đang kết nối…</span></span>
+          <small>Discord live</small>
+        </div>
+        <div class="live-act">
+          <div class="live-art" id="liveArt"></div>
+          <div class="live-txt">
+            <span class="live-kind" id="liveKind">Hoạt động</span>
+            <b class="live-name" id="liveName">—</b>
+            <div class="live-detail" id="liveDetail"></div>
+            <div class="live-bar" id="liveBarWrap" hidden><i id="liveBar"></i></div>
+          </div>
+        </div>
+      </section>
 
       <nav class="links" aria-label="Liên kết">
         <a class="link rise" style="--i:3" href="https://github.com/ngdgnam" target="_blank" rel="noopener">
@@ -327,6 +418,9 @@
   </main>
 
   <audio id="bgm" src="music.mp3" loop preload="auto"></audio>
+  <button class="mute" id="muteBtn" type="button" aria-label="Tắt nhạc">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><g class="waves"><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></g><path class="slash" d="m16 9 6 6m0-6-6 6"/></svg>
+  </button>
 
   <button class="splash" id="splash" type="button" aria-label="Chạm để vào trang">
     <span class="splash-in">
@@ -387,6 +481,136 @@
       setTimeout(function(){ splash.setAttribute('hidden',''); startTyping(); glitchLoop(); }, 850);
     }
     splash.addEventListener('click', enter);
+
+    /* ======== CẤU HÌNH NHANH ======== */
+    var DISCORD_ID = '1167056839700136038';  /* Discord ID: cần vào server Lanyard (github.com/Phineas/lanyard) thì thẻ trạng thái mới hiện */
+    var AVATAR = 'avatar.jpg';               /* đổi thành 'avatar.gif' hoặc 'avatar.webp' để dùng avatar động */
+    var CURSOR_IMG = '';                     /* để trống = con trỏ chấm + vòng. Điền 'cursor.png' (khuyên dùng 32x32) để dùng con trỏ bằng ảnh */
+
+    /* ---------- avatar động ---------- */
+    if (AVATAR !== 'avatar.jpg'){
+      document.querySelectorAll('img.avatar, .splash img').forEach(function(i){ i.src = AVATAR; });
+    }
+
+    /* ---------- con trỏ tùy chỉnh ---------- */
+    if (CURSOR_IMG){
+      var curUrl = CURSOR_IMG.replace(/["\\()]/g, '');
+      var cs = document.createElement('style');
+      cs.textContent = 'html,body,.splash,.card{cursor:url("' + curUrl + '") 0 0,auto}a,button,.link,.btn,.x,.chip{cursor:url("' + curUrl + '") 0 0,pointer}';
+      document.head.appendChild(cs);
+    } else if (hoverDev){
+      var cDot = document.createElement('div'), cRing = document.createElement('div');
+      cDot.className = 'cur-dot'; cRing.className = 'cur-ring';
+      cDot.setAttribute('aria-hidden', 'true'); cRing.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(cDot); document.body.appendChild(cRing);
+      var mx = -100, my = -100, rx = -100, ry = -100, curOn = false, ease = reduce ? 1 : .18;
+      addEventListener('pointermove', function(ev){
+        if (ev.pointerType !== 'mouse') return;
+        mx = ev.clientX; my = ev.clientY;
+        if (!curOn){ curOn = true; rx = mx; ry = my; document.documentElement.classList.add('has-cursor'); }
+        cDot.classList.remove('hide'); cRing.classList.remove('hide');
+        cRing.classList.toggle('hover', !!(ev.target.closest && ev.target.closest('a,button,summary')));
+      });
+      document.documentElement.addEventListener('mouseleave', function(){ cDot.classList.add('hide'); cRing.classList.add('hide'); });
+      addEventListener('pointerdown', function(){ cRing.classList.add('down'); });
+      addEventListener('pointerup', function(){ cRing.classList.remove('down'); });
+      (function curLoop(){
+        rx += (mx - rx) * ease; ry += (my - ry) * ease;
+        cDot.style.transform = 'translate3d(' + mx + 'px,' + my + 'px,0)';
+        cRing.style.transform = 'translate3d(' + rx.toFixed(1) + 'px,' + ry.toFixed(1) + 'px,0)';
+        requestAnimationFrame(curLoop);
+      })();
+    }
+
+    /* ---------- nền video: thêm file bg.mp4 (nên nén 1080p, vài MB) vào repo là tự bật ---------- */
+    var vid = $('#bgvid');
+    if (!reduce){
+      vid.addEventListener('canplay', function(){
+        vid.hidden = false; document.body.classList.add('has-video');
+        var p = vid.play(); if (p && p.catch) p.catch(function(){});
+      });
+      vid.addEventListener('error', function(){ vid.hidden = true; document.body.classList.remove('has-video'); });
+      vid.src = 'bg.mp4';
+    }
+
+    /* ---------- nút bật/tắt nhạc ---------- */
+    var muteBtn = $('#muteBtn');
+    function syncMute(){
+      muteBtn.classList.toggle('off', audio.paused);
+      muteBtn.setAttribute('aria-label', audio.paused ? 'Bật nhạc' : 'Tắt nhạc');
+    }
+    audio.addEventListener('play', syncMute);
+    audio.addEventListener('pause', syncMute);
+    muteBtn.addEventListener('click', function(){
+      if (audio.paused) audio.play().catch(function(){}); else audio.pause();
+    });
+
+    /* ---------- Discord Live Sync (Lanyard) ---------- */
+    var live = $('#live'), liveDot = $('#liveDot'), liveText = $('#liveText'), liveArt = $('#liveArt'),
+        liveKind = $('#liveKind'), liveName = $('#liveName'), liveDetail = $('#liveDetail'),
+        liveBarWrap = $('#liveBarWrap'), liveBar = $('#liveBar'), avDot = $('#avDot');
+    var ST = { online: ['Online', '#3ba55d'], idle: ['Vắng mặt', '#faa81a'], dnd: ['Đừng làm phiền', '#ed4245'], offline: ['Ngoại tuyến', '#747f8d'] };
+    var spotifyRange = null;
+
+    function applyPresence(d){
+      var s = ST[d.discord_status] || ST.offline;
+      liveDot.style.background = s[1]; liveDot.style.color = s[1];
+      avDot.style.background = s[1]; avDot.hidden = false;
+      liveText.textContent = s[0];
+      var acts = d.activities || [];
+      var game = acts.filter(function(a){ return a.type === 0; })[0];
+      var custom = acts.filter(function(a){ return a.type === 4; })[0];
+      spotifyRange = null; liveBarWrap.hidden = true; liveBar.style.width = '0';
+      liveArt.textContent = '';
+      if (d.listening_to_spotify && d.spotify){
+        var sp = d.spotify;
+        liveKind.textContent = 'Đang nghe Spotify';
+        liveName.textContent = sp.song || '';
+        liveDetail.textContent = sp.artist || '';
+        if (sp.album_art_url){ var im = document.createElement('img'); im.src = sp.album_art_url; im.alt = ''; liveArt.appendChild(im); }
+        else liveArt.textContent = '♪';
+        if (sp.timestamps){ spotifyRange = [sp.timestamps.start, sp.timestamps.end]; liveBarWrap.hidden = false; tickSpotify(); }
+      } else if (game){
+        liveKind.textContent = 'Đang chơi';
+        liveName.textContent = game.name || '';
+        liveDetail.textContent = game.details || game.state || '';
+        liveArt.textContent = 'GAME';
+      } else {
+        var txt = custom && custom.state;
+        liveKind.textContent = txt ? 'Trạng thái' : 'Hoạt động';
+        liveName.textContent = txt || 'Không có hoạt động';
+        liveDetail.textContent = '';
+        liveArt.textContent = 'ZZ';
+      }
+      live.hidden = false;
+    }
+    function tickSpotify(){
+      if (!spotifyRange) return;
+      var p = (Date.now() - spotifyRange[0]) / (spotifyRange[1] - spotifyRange[0]);
+      liveBar.style.width = (Math.max(0, Math.min(1, p)) * 100) + '%';
+    }
+    setInterval(tickSpotify, 1000);
+
+    var lanyardTries = 0;
+    function connectLanyard(){
+      var ws, hb;
+      try { ws = new WebSocket('wss://api.lanyard.rest/socket'); } catch (e) { return; }
+      ws.onmessage = function(ev){
+        var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+        if (m.op === 1){
+          lanyardTries = 0;
+          ws.send(JSON.stringify({ op: 2, d: { subscribe_to_id: DISCORD_ID } }));
+          hb = setInterval(function(){ if (ws.readyState === 1) ws.send(JSON.stringify({ op: 3 })); }, m.d.heartbeat_interval);
+        } else if (m.op === 0 && m.d && m.d.discord_status){
+          applyPresence(m.d);
+        }
+      };
+      ws.onclose = function(){
+        clearInterval(hb);
+        if (++lanyardTries <= 8) setTimeout(connectLanyard, 5000 * lanyardTries);
+      };
+    }
+    connectLanyard();
 
     /* ---------- dòng chữ tự gõ ---------- */
     var phrases = ['Chào bạn, rất vui được gặp', 'Discord: nguyendangnam_17', 'Instagram: @ngg_nam207', 'GitHub: ngdgnam', 'Bật loa lên nhé'];
