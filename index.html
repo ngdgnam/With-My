@@ -204,19 +204,19 @@
   /* ---------- con trỏ tùy chỉnh ---------- */
   html.has-cursor, html.has-cursor *{ cursor:none !important; }
   .cur-star{
-    position:fixed; left:0; top:0; z-index:100; width:28px; height:28px; margin:-14px 0 0 -14px;
+    position:fixed; left:0; top:0; z-index:100; width:18px; height:18px; margin:-9px 0 0 -9px;
     pointer-events:none; opacity:0; will-change:transform; transition:opacity .2s;
   }
   .cur-star svg{
     display:block; width:100%; height:100%; overflow:visible;
-    filter:drop-shadow(0 0 3px rgba(255,255,255,.95)) drop-shadow(0 0 9px rgba(140,175,255,.9));
+    filter:drop-shadow(0 0 2px rgba(255,255,255,.95)) drop-shadow(0 0 6px rgba(140,175,255,.85));
     transition:transform .28s cubic-bezier(.2,.8,.2,1);
     animation:starTwinkle 2.2s ease-in-out infinite;
   }
   @keyframes starTwinkle{ 0%,100%{ scale:1; } 50%{ scale:.86; } }
   html.has-cursor .cur-star{ opacity:1; }
   html.has-cursor .cur-star.hide{ opacity:0; }
-  .cur-star.hover svg{ transform:scale(1.5) rotate(90deg); }
+  .cur-star.hover svg{ transform:scale(1.35) rotate(90deg); }
   .cur-star.down svg{ transform:scale(.7) rotate(180deg); }
   @media (prefers-reduced-motion:reduce){ .cur-star svg{ animation:none; transition:none; } }
 
