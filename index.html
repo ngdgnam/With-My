@@ -203,20 +203,22 @@
 
   /* ---------- con trỏ tùy chỉnh ---------- */
   html.has-cursor, html.has-cursor *{ cursor:none !important; }
-  .cur-dot, .cur-ring{ position:fixed; left:0; top:0; z-index:100; pointer-events:none; opacity:0; will-change:transform; }
-  .cur-dot{
-    width:8px; height:8px; margin:-4px 0 0 -4px; border-radius:50%;
-    background:var(--accent); box-shadow:0 0 12px 3px rgba(248,250,252,.55);
+  .cur-star{
+    position:fixed; left:0; top:0; z-index:100; width:28px; height:28px; margin:-14px 0 0 -14px;
+    pointer-events:none; opacity:0; will-change:transform; transition:opacity .2s;
   }
-  .cur-ring{
-    width:38px; height:38px; margin:-19px 0 0 -19px; border-radius:50%;
-    border:1.5px solid rgba(248,250,252,.7);
-    transition:width .2s, height .2s, margin .2s, background .2s, border-color .2s;
+  .cur-star svg{
+    display:block; width:100%; height:100%; overflow:visible;
+    filter:drop-shadow(0 0 3px rgba(255,255,255,.95)) drop-shadow(0 0 9px rgba(140,175,255,.9));
+    transition:transform .28s cubic-bezier(.2,.8,.2,1);
+    animation:starTwinkle 2.2s ease-in-out infinite;
   }
-  html.has-cursor .cur-dot, html.has-cursor .cur-ring{ opacity:1; }
-  html.has-cursor .cur-dot.hide, html.has-cursor .cur-ring.hide{ opacity:0; }
-  .cur-ring.hover{ width:58px; height:58px; margin:-29px 0 0 -29px; background:rgba(248,250,252,.1); border-color:#f8fafc; }
-  .cur-ring.down{ width:26px; height:26px; margin:-13px 0 0 -13px; background:rgba(248,250,252,.22); }
+  @keyframes starTwinkle{ 0%,100%{ scale:1; } 50%{ scale:.86; } }
+  html.has-cursor .cur-star{ opacity:1; }
+  html.has-cursor .cur-star.hide{ opacity:0; }
+  .cur-star.hover svg{ transform:scale(1.5) rotate(90deg); }
+  .cur-star.down svg{ transform:scale(.7) rotate(180deg); }
+  @media (prefers-reduced-motion:reduce){ .cur-star svg{ animation:none; transition:none; } }
 
   /* ---------- nền video (tùy chọn: thêm file bg.mp4) ---------- */
   .bgvid{ position:fixed; inset:0; width:100%; height:100%; object-fit:cover; z-index:0; }
@@ -485,7 +487,7 @@
     /* ======== CẤU HÌNH NHANH ======== */
     var DISCORD_ID = '1167056839700136038';  /* Discord ID: cần vào server Lanyard (github.com/Phineas/lanyard) thì thẻ trạng thái mới hiện */
     var AVATAR = 'avatar.jpg';               /* đổi thành 'avatar.gif' hoặc 'avatar.webp' để dùng avatar động */
-    var CURSOR_IMG = '';                     /* để trống = con trỏ chấm + vòng. Điền 'cursor.png' (khuyên dùng 32x32) để dùng con trỏ bằng ảnh */
+    var CURSOR_IMG = '';                     /* để trống = con trỏ ngôi sao. Điền 'cursor.png' (khuyên dùng 32x32) để dùng con trỏ bằng ảnh */
 
     /* ---------- avatar động ---------- */
     if (AVATAR !== 'avatar.jpg'){
@@ -499,27 +501,21 @@
       cs.textContent = 'html,body,.splash,.card{cursor:url("' + curUrl + '") 0 0,auto}a,button,.link,.btn,.x,.chip{cursor:url("' + curUrl + '") 0 0,pointer}';
       document.head.appendChild(cs);
     } else if (hoverDev){
-      var cDot = document.createElement('div'), cRing = document.createElement('div');
-      cDot.className = 'cur-dot'; cRing.className = 'cur-ring';
-      cDot.setAttribute('aria-hidden', 'true'); cRing.setAttribute('aria-hidden', 'true');
-      document.body.appendChild(cDot); document.body.appendChild(cRing);
-      var mx = -100, my = -100, rx = -100, ry = -100, curOn = false, ease = reduce ? 1 : .18;
+      /* ngôi sao bốn cánh phát sáng, tâm ngôi sao là điểm bấm */
+      var star = document.createElement('div');
+      star.className = 'cur-star'; star.setAttribute('aria-hidden', 'true');
+      star.innerHTML = '<svg viewBox="0 0 24 24"><path fill="#fff" d="M12 0C12.8 6.6 17.4 11.2 24 12C17.4 12.8 12.8 17.4 12 24C11.2 17.4 6.6 12.8 0 12C6.6 11.2 11.2 6.6 12 0Z"/></svg>';
+      document.body.appendChild(star);
       addEventListener('pointermove', function(ev){
         if (ev.pointerType !== 'mouse') return;
-        mx = ev.clientX; my = ev.clientY;
-        if (!curOn){ curOn = true; rx = mx; ry = my; document.documentElement.classList.add('has-cursor'); }
-        cDot.classList.remove('hide'); cRing.classList.remove('hide');
-        cRing.classList.toggle('hover', !!(ev.target.closest && ev.target.closest('a,button,summary')));
+        star.style.transform = 'translate3d(' + ev.clientX + 'px,' + ev.clientY + 'px,0)';
+        document.documentElement.classList.add('has-cursor');
+        star.classList.remove('hide');
+        star.classList.toggle('hover', !!(ev.target.closest && ev.target.closest('a,button,summary')));
       });
-      document.documentElement.addEventListener('mouseleave', function(){ cDot.classList.add('hide'); cRing.classList.add('hide'); });
-      addEventListener('pointerdown', function(){ cRing.classList.add('down'); });
-      addEventListener('pointerup', function(){ cRing.classList.remove('down'); });
-      (function curLoop(){
-        rx += (mx - rx) * ease; ry += (my - ry) * ease;
-        cDot.style.transform = 'translate3d(' + mx + 'px,' + my + 'px,0)';
-        cRing.style.transform = 'translate3d(' + rx.toFixed(1) + 'px,' + ry.toFixed(1) + 'px,0)';
-        requestAnimationFrame(curLoop);
-      })();
+      document.documentElement.addEventListener('mouseleave', function(){ star.classList.add('hide'); });
+      addEventListener('pointerdown', function(){ star.classList.add('down'); });
+      addEventListener('pointerup', function(){ star.classList.remove('down'); });
     }
 
     /* ---------- nền video: thêm file bg.mp4 (nên nén 1080p, vài MB) vào repo là tự bật ---------- */
