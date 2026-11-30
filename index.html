@@ -8,7 +8,7 @@
 <link rel="icon" type="image/jpeg" href="avatar.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Pirata+One&family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
 <style>
   :root{
     --ink:#f8fafc;
@@ -240,7 +240,41 @@
     display:flex; flex-direction:column; gap:10px;
   }
   .live{ position:relative; transition:border-color .2s, background .2s; }
-  .live:hover,.live:focus-within{ border-color:var(--accent); background:rgba(255,255,255,.09); }
+  .live:hover,.live:focus-within{ border-color:var(--accent); }
+
+  /* ---------- chủ đề hồ sơ: đổi 3 dòng dưới đây nếu bạn đổi trên Discord ---------- */
+  .live{
+    --dc-top:#1e201f;                                 /* màu chủ đề phía trên */
+    --dc-bottom:#4a504d;                              /* màu chủ đề phía dưới (làm tối cho dễ đọc chữ) */
+    --dc-font:'Pirata One', 'Old English Text MT', serif;  /* kiểu tên hiển thị */
+    background:linear-gradient(180deg, var(--dc-top) 25%, var(--dc-bottom));
+    border-color:rgba(214,218,222,.45); margin-top:6px;
+    box-shadow:0 0 0 3px rgba(190,196,202,.1), 0 0 22px rgba(205,210,218,.28), inset 0 0 18px rgba(205,210,218,.14);
+  }
+  /* khung sương bạc quanh thẻ */
+  .live::before{
+    content:""; position:absolute; inset:-7px; border-radius:22px; pointer-events:none;
+    background:
+      radial-gradient(40% 30% at 12% 4%, rgba(225,228,235,.4), transparent 70%),
+      radial-gradient(30% 26% at 90% 8%, rgba(225,228,235,.32), transparent 70%),
+      radial-gradient(34% 28% at 82% 98%, rgba(200,206,214,.26), transparent 70%),
+      radial-gradient(26% 40% at 2% 70%, rgba(200,206,214,.22), transparent 70%);
+    filter:blur(5px); animation:mist 7s ease-in-out infinite alternate;
+  }
+  @keyframes mist{ from{ opacity:.55; } to{ opacity:1; } }
+  /* hiệu ứng hồ sơ: bụi sáng bay lên */
+  .dc-fx{ position:absolute; inset:0; border-radius:inherit; overflow:hidden; pointer-events:none; }
+  .dc-fx i{
+    position:absolute; bottom:-6px; left:var(--x); width:var(--s); height:var(--s); border-radius:50%;
+    background:#eef1f6; box-shadow:0 0 6px 1px rgba(225,230,240,.8); opacity:0;
+    animation:dust var(--t) linear var(--d) infinite;
+  }
+  @keyframes dust{
+    0%{ opacity:0; transform:translate(0,0); }
+    15%{ opacity:.75; }
+    100%{ opacity:0; transform:translate(var(--dx),-210px); }
+  }
+  @media (prefers-reduced-motion: reduce){ .dc-fx{ display:none; } .live::before{ animation:none; } }
   /* ---------- hồ sơ Discord: avatar, trang trí, bảng tên ---------- */
   .dc-me{ position:relative; isolation:isolate; display:flex; align-items:center; gap:12px; min-height:60px; padding:4px 6px; border-radius:12px; overflow:hidden; }
   .dc-me [hidden]{ display:none; }
@@ -248,7 +282,7 @@
   .dc-av .pic{ width:42px; height:42px; border-radius:50%; object-fit:cover; }
   .dc-av .deco{ position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
   .dc-names{ min-width:0; display:flex; align-items:center; flex-wrap:wrap; gap:2px 8px; }
-  .dc-names b{ font-size:15px; font-weight:600; overflow-wrap:anywhere; text-shadow:0 1px 4px rgba(0,0,0,.8); }
+  .dc-names b{ font-family:var(--dc-font); font-size:22px; font-weight:400; letter-spacing:.02em; line-height:1.2; overflow-wrap:anywhere; text-shadow:0 1px 4px rgba(0,0,0,.8); }
   .dc-tag{ display:inline-flex; align-items:center; gap:4px; padding:1px 6px; border-radius:6px; font-size:11.5px; font-weight:600; background:rgba(0,0,0,.45); }
   .dc-tag img{ width:14px; height:14px; }
   .dc-plate{ position:absolute; z-index:-1; top:0; right:0; height:100%; width:100%; object-fit:cover; object-position:right center; }
@@ -406,6 +440,12 @@
       <div class="tagline rise" style="--i:2"><span class="type" id="type" aria-live="off"></span></div>
 
       <section class="live rise" style="--i:3" id="live" aria-live="polite" aria-label="Trạng thái Discord">
+        <div class="dc-fx" aria-hidden="true">
+          <i style="--x:8%;--s:3px;--t:6s;--d:0s;--dx:14px"></i><i style="--x:21%;--s:2px;--t:8s;--d:2.4s;--dx:-10px"></i>
+          <i style="--x:37%;--s:2px;--t:7s;--d:4.1s;--dx:18px"></i><i style="--x:52%;--s:3px;--t:9s;--d:1.2s;--dx:-16px"></i>
+          <i style="--x:66%;--s:2px;--t:6.5s;--d:3.3s;--dx:9px"></i><i style="--x:79%;--s:3px;--t:8.5s;--d:5s;--dx:-12px"></i>
+          <i style="--x:92%;--s:2px;--t:7.5s;--d:.7s;--dx:-8px"></i>
+        </div>
         <div class="live-top">
           <span class="st"><i id="liveDot"></i><span id="liveText">Đang kết nối…</span></span>
           <small>Discord live</small>
