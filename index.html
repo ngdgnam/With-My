@@ -313,20 +313,6 @@
   .live-bar > i{ display:block; height:100%; width:0; background:linear-gradient(90deg,var(--accent-2),var(--accent)); }
 
   /* ---------- nút bật/tắt nhạc ---------- */
-  .mute{
-    position:fixed; z-index:25; width:42px; height:42px; border-radius:50%;
-    right:max(14px,env(safe-area-inset-right,0px)); bottom:max(14px,env(safe-area-inset-bottom,0px));
-    display:grid; place-items:center; color:var(--ink);
-    background:rgba(10,9,12,.6); border:1px solid var(--line);
-    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
-    opacity:0; visibility:hidden; transition:opacity .4s, visibility 0s .4s, border-color .2s;
-  }
-  body.entered .mute{ opacity:1; visibility:visible; transition:opacity .4s .6s, border-color .2s; }
-  .mute:hover{ border-color:var(--accent); }
-  .mute .slash{ display:none; }
-  .mute.off{ color:var(--muted); }
-  .mute.off .slash{ display:inline; }
-  .mute.off .waves{ display:none; }
 
   /* ---------- hiện dần khi vào ---------- */
   .rise{ opacity:0; transform:translateY(16px); }
@@ -410,6 +396,66 @@
     body.entered .rise,body.entered .card{ animation:none !important; opacity:1; transform:none; }
     .rise,.card{ opacity:1; transform:none; }
   }
+  /* ================= bố cục hồ sơ: biểu ngữ, avatar, nhạc, mạng xã hội ================= */
+  .card{ max-width:520px; padding:0 22px 18px; text-align:left; background:rgba(14,14,16,.52); }
+  .banner{
+    height:clamp(130px,24vh,180px); margin:0 -22px;
+    /* thêm file banner.jpg vào repo để đổi biểu ngữ; chưa có thì dùng bg.jpg */
+    background:url('banner.jpg') center/cover no-repeat, url('bg.jpg') center 35%/cover no-repeat, #222;
+  }
+  .banner::after{ content:""; display:block; height:100%; background:linear-gradient(transparent 55%, rgba(0,0,0,.45)); }
+  .head{ display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:-58px; }
+  .avatar-wrap{ width:116px; margin:0; animation:none; }
+  .avatar-ring{
+    inset:-7px; background:none; filter:drop-shadow(0 0 4px rgba(255,255,255,.7)); opacity:1;
+    border:2px dashed rgba(255,255,255,.75); animation:spin 18s linear infinite;
+  }
+  .avatar-ring::after{ inset:-8px; border:1px dotted rgba(255,255,255,.6); opacity:.7; animation:spin 9s linear infinite reverse; }
+  .badges{
+    display:flex; gap:14px; padding:9px 18px; margin-bottom:4px; margin-left:auto; border-radius:99px; list-style:none;
+    background:rgba(255,255,255,.08); border:1px solid var(--line); box-shadow:0 6px 18px rgba(0,0,0,.35);
+  }
+  .badges li{ display:grid; place-items:center; }
+  .badges svg{ width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; filter:drop-shadow(0 0 5px currentColor); }
+  .name{ align-self:flex-start; margin-top:14px; }
+  .name::before,.name::after{ text-align:left; }
+  .handle{ display:block; color:#d4d4d8; text-shadow:0 1px 4px rgba(0,0,0,.9); font-size:13px; font-family:ui-monospace,Menlo,Consolas,monospace; }
+  .tagline{ justify-content:flex-start; margin:8px 0 16px; color:var(--ink); font-size:15px; font-weight:600; }
+  .live{ margin-bottom:14px; }
+
+  .player{
+    display:flex; align-items:center; gap:14px; padding:12px 14px; border-radius:16px;
+    background:rgba(255,255,255,.07); border:1px solid var(--line);
+  }
+  .player .cover{ flex:none; width:52px; height:52px; border-radius:12px; object-fit:cover; }
+  .player .info{ flex:1; min-width:0; }
+  .player .song{ display:flex; align-items:center; gap:8px; font-weight:600; font-size:14px; }
+  .player .song span{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .player .artist{ display:block; color:#d4d4d8; font-size:12.5px; }
+  .eq{ flex:none; display:inline-flex; align-items:flex-end; gap:2px; height:13px; }
+  .eq i{ width:2px; height:4px; background:currentColor; }
+  .player.playing .eq i{ animation:eq .8s ease-in-out infinite alternate; }
+  .eq i:nth-child(2){ animation-delay:-.5s !important; } .eq i:nth-child(3){ animation-delay:-.25s !important; }
+  @keyframes eq{ to{ height:13px; } }
+  .seek-row{ display:flex; align-items:center; gap:8px; font:600 11.5px ui-monospace,Menlo,Consolas,monospace; }
+  .seek{ flex:1; min-width:0; height:18px; accent-color:#f8fafc; cursor:pointer; }
+  .play{ flex:none; width:40px; height:40px; border-radius:12px; display:grid; place-items:center; background:rgba(255,255,255,.1); border:1px solid var(--line); }
+  .play svg{ width:17px; height:17px; fill:currentColor; }
+  .play .i-pause, .player.playing .play .i-play{ display:none; }
+  .player.playing .play .i-pause{ display:block; }
+
+  .links{ flex-direction:row; flex-wrap:wrap; justify-content:center; gap:14px; margin:18px 0 16px; }
+  .link{ display:grid; grid-template-columns:1fr; place-items:center; width:50px; height:50px; padding:0; border-radius:15px; background:none; border-color:transparent; }
+  .link .ico, .link:hover .ico{ width:48px; height:48px; background:none; border:0; color:var(--ink); }
+  .link .ico svg{ width:31px; height:31px; filter:drop-shadow(0 0 6px rgba(255,255,255,.35)); }
+  .foot{ display:flex; align-items:center; flex-wrap:wrap; gap:8px 18px; padding-top:14px; border-top:1px solid var(--line); font-size:13px; font-weight:600; }
+  .foot span{ display:inline-flex; align-items:center; gap:6px; font-variant-numeric:tabular-nums; }
+  .foot svg{ width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
+  @media (max-width:420px){
+    .card{ padding-inline:16px; } .banner{ margin-inline:-16px; }
+    .badges{ gap:10px; padding:8px 12px; } .links{ gap:6px; }
+  }
+  @media (prefers-reduced-motion:reduce){ .player.playing .eq i{ animation:none; } }
 </style>
 </head>
 <body>
@@ -424,13 +470,24 @@
     <section class="card" id="card">
       <div class="smoke" aria-hidden="true"></div>
 
+      <div class="banner" aria-hidden="true"></div>
+
+      <div class="head">
       <div class="avatar-wrap rise" style="--i:0">
         <div class="avatar-ring"></div>
         <img class="avatar" src="avatar.jpg" alt="Ảnh đại diện GZW_Wolfsamson">
         <span class="av-dot" id="avDot" hidden></span>
       </div>
+        <ul class="badges rise" style="--i:1" aria-label="Sở thích">
+          <li style="color:#f9a8d4" title="Lấp lánh" aria-label="Lấp lánh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.8 5 2.9 7.2 8 8-5.100.8-7.200 3-8 8-.8-5-2.900-7.200-8-8 5.100-.8 7.200-3 8-8Z"/></svg></li>
+          <li style="color:#86efac" title="Chơi game" aria-label="Chơi game"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5.500"/><path d="M7 10.500v4M5 12.500h4M15.500 11.500h.01M18 14h.01"/></svg></li>
+          <li style="color:#93c5fd" title="Âm nhạc" aria-label="Âm nhạc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></li>
+          <li style="color:#d8b4fe" title="Đêm khuya" aria-label="Đêm khuya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500Z"/></svg></li>
+        </ul>
+      </div>
 
       <h1 class="name rise" id="name" data-text="GZW_Wolfsamson" style="--i:1">GZW_Wolfsamson</h1>
+      <span class="handle rise" style="--i:1">@ngdgnam</span>
       <div class="tagline rise" style="--i:2"><span class="type" id="type" aria-live="off"></span></div>
 
       <section class="live rise" style="--i:3" id="live" aria-live="polite" aria-label="Trạng thái Discord">
@@ -465,31 +522,49 @@
         <button class="live-add" id="discordBtn" type="button" aria-label="Kết bạn Discord: nguyendangnam_17"></button>
       </section>
 
+      <div class="player rise" style="--i:4" id="player">
+        <img class="cover" src="bg.jpg" alt="">
+        <div class="info">
+          <div class="song"><span>Tệ Hại Và Xấu Xí</span><b class="eq" aria-hidden="true"><i></i><i></i><i></i></b></div>
+          <small class="artist">B Ray</small>
+          <div class="seek-row">
+            <span id="tNow">0:00</span>
+            <input class="seek" id="seek" type="range" min="0" max="1000" value="0" aria-label="Tua bài hát">
+            <span id="tAll">3:19</span>
+          </div>
+        </div>
+        <button class="play" id="muteBtn" type="button" aria-label="Phát nhạc">
+          <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+        </button>
+      </div>
+
       <nav class="links" aria-label="Liên kết">
-        <a class="link rise" style="--i:3" href="https://github.com/ngdgnam" target="_blank" rel="noopener">
-          <span class="ico"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.26-1.28-5.26-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.18 1.18a11.06 11.06 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.64 1.58.24 2.75.12 3.04.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.41-5.28 5.69.42.36.78 1.08.78 2.18 0 1.57-.02 2.84-.02 3.23 0 .31.21.67.8.56A10.51 10.51 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5z"/></svg></span><span class="txt"><b>GitHub</b><small>ngdgnam</small></span><span class="arr" aria-hidden="true">→</span>
+        <a class="link rise" style="--i:3" href="https://github.com/ngdgnam" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.26-1.28-5.26-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.18 1.18a11.06 11.06 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.64 1.58.24 2.75.12 3.04.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.41-5.28 5.69.42.36.78 1.08.78 2.18 0 1.57-.02 2.84-.02 3.23 0 .31.21.67.8.56A10.51 10.51 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5z"/></svg></span>
         </a>
-        <button class="link rise" style="--i:5" id="igBtn" type="button">
-          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></span><span class="txt"><b>Instagram</b><small>2 tài khoản</small></span><span class="arr" aria-hidden="true">→</span>
+        <button class="link rise" style="--i:5" id="igBtn" type="button" aria-label="Instagram" title="Instagram">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></span>
         </button>
-        <a class="link rise" style="--i:6" href="https://www.facebook.com/profile.php?id=100085850988039" target="_blank" rel="noopener">
-          <span class="ico"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg></span><span class="txt"><b>Facebook</b><small>Trang cá nhân</small></span><span class="arr" aria-hidden="true">→</span>
+        <a class="link rise" style="--i:6" href="https://www.facebook.com/profile.php?id=100085850988039" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg></span>
         </a>
-        <button class="link rise" style="--i:7" id="tiktokBtn" type="button">
-          <span class="ico"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M16.6 5.82s.51.5 0 0A4.278 4.278 0 0 1 15.54 3h-3.09v12.4a2.592 2.592 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48z"/></svg></span><span class="txt"><b>TikTok</b><small>2 tài khoản</small></span><span class="arr" aria-hidden="true">→</span>
+        <button class="link rise" style="--i:7" id="tiktokBtn" type="button" aria-label="TikTok" title="TikTok">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M16.6 5.82s.51.5 0 0A4.278 4.278 0 0 1 15.54 3h-3.09v12.4a2.592 2.592 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48z"/></svg></span>
         </button>
-        <button class="link rise" style="--i:8" id="wechatBtn" type="button">
-          <span class="ico"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M8.6 3.6C4.3 3.6 1 6.4 1 9.9c0 2 1.1 3.8 2.8 5-.1.5-.5 1.6-.6 1.9-.1.3.1.3.2.2.1 0 1.6-1 2.2-1.4.6.2 1.3.3 2 .3h.2c-.1-.4-.2-.8-.2-1.2 0-3.5 3.5-6.3 7.8-6.3.3 0 .5 0 .8 0-.6-3.1-4.1-5.4-7.6-5.4zm-2.6 3.8c.6 0 1 .4 1 1s-.4 1-1 1-1-.4-1-1 .4-1 1-1zm5.2 0c.6 0 1 .4 1 1s-.4 1-1 1-1-.4-1-1 .4-1 1-1zM16 10.4c-3.6 0-6.5 2.4-6.5 5.4S12.4 21.2 16 21.2c.6 0 1.2-.1 1.7-.2.5.3 1.7 1.1 1.8 1.1.1.1.3.1.2-.2-.1-.2-.4-1.1-.5-1.5 1.4-1 2.3-2.5 2.3-4.2 0-3-2.9-5.4-6.5-5.4zm-2.2 3c.5 0 .9.4.9.9s-.4.9-.9.9-.9-.4-.9-.9.4-.9.9-.9zm4.4 0c.5 0 .9.4.9.9s-.4.9-.9.9-.9-.4-.9-.9.4-.9.9-.9z"/></svg></span><span class="txt"><b>WeChat</b><small>Quét mã QR</small></span><span class="arr" aria-hidden="true">→</span>
+        <button class="link rise" style="--i:8" id="wechatBtn" type="button" aria-label="WeChat" title="WeChat">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M8.6 3.6C4.3 3.6 1 6.4 1 9.9c0 2 1.1 3.8 2.8 5-.1.5-.5 1.6-.6 1.9-.1.3.1.3.2.2.1 0 1.6-1 2.2-1.4.6.2 1.3.3 2 .3h.2c-.1-.4-.2-.8-.2-1.2 0-3.5 3.5-6.3 7.8-6.3.3 0 .5 0 .8 0-.6-3.1-4.1-5.4-7.6-5.4zm-2.6 3.8c.6 0 1 .4 1 1s-.4 1-1 1-1-.4-1-1 .4-1 1-1zm5.2 0c.6 0 1 .4 1 1s-.4 1-1 1-1-.4-1-1 .4-1 1-1zM16 10.4c-3.6 0-6.5 2.4-6.5 5.4S12.4 21.2 16 21.2c.6 0 1.2-.1 1.7-.2.5.3 1.7 1.1 1.8 1.1.1.1.3.1.2-.2-.1-.2-.4-1.1-.5-1.5 1.4-1 2.3-2.5 2.3-4.2 0-3-2.9-5.4-6.5-5.4zm-2.2 3c.5 0 .9.4.9.9s-.4.9-.9.9-.9-.4-.9-.9.4-.9.9-.9zm4.4 0c.5 0 .9.4.9.9s-.4.9-.9.9-.9-.4-.9-.9.4-.9.9-.9z"/></svg></span>
         </button>
       </nav>
+
+      <footer class="foot">
+        <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.200-7-11.500a7 7 0 0 1 14 0C19 14.800 12 21 12 21Z"/><circle cx="12" cy="9.500" r="2.500"/></svg>Việt Nam</span>
+        <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><time id="clock">--:--</time></span>
+      </footer>
     </section>
   </main>
 
   <audio id="bgm" src="music.mp3" loop preload="auto"></audio>
-  <button class="mute" id="muteBtn" type="button" aria-label="Tắt nhạc">
-    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><g class="waves"><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></g><path class="slash" d="m16 9 6 6m0-6-6 6"/></svg>
-  </button>
-
   <button class="splash" id="splash" type="button" aria-label="Chạm để vào trang">
     <span class="splash-in">
       <img src="avatar.jpg" alt="">
@@ -605,16 +680,32 @@
     }
 
     /* ---------- nút bật/tắt nhạc ---------- */
-    var muteBtn = $('#muteBtn');
+    var muteBtn = $('#muteBtn'), player = $('#player'), seek = $('#seek'), seeking = false;
+    function clockText(sec){ sec = Math.max(0, Math.floor(sec || 0)); return Math.floor(sec / 60) + ':' + (sec % 60 < 10 ? '0' : '') + sec % 60; }
     function syncMute(){
-      muteBtn.classList.toggle('off', audio.paused);
-      muteBtn.setAttribute('aria-label', audio.paused ? 'Bật nhạc' : 'Tắt nhạc');
+      player.classList.toggle('playing', !audio.paused);
+      muteBtn.setAttribute('aria-label', audio.paused ? 'Phát nhạc' : 'Tạm dừng nhạc');
     }
     audio.addEventListener('play', syncMute);
     audio.addEventListener('pause', syncMute);
     muteBtn.addEventListener('click', function(){
       if (audio.paused) audio.play().catch(function(){}); else audio.pause();
     });
+    function showLength(){ if (isFinite(audio.duration)) $('#tAll').textContent = clockText(audio.duration); }
+    audio.addEventListener('loadedmetadata', showLength); showLength();
+    audio.addEventListener('timeupdate', function(){
+      if (seeking) return;
+      $('#tNow').textContent = clockText(audio.currentTime);
+      if (audio.duration) seek.value = audio.currentTime / audio.duration * 1000;
+    });
+    seek.addEventListener('input', function(){ seeking = true; if (audio.duration) $('#tNow').textContent = clockText(seek.value / 1000 * audio.duration); });
+    seek.addEventListener('change', function(){ if (audio.duration) audio.currentTime = seek.value / 1000 * audio.duration; seeking = false; });
+
+    /* ---------- đồng hồ giờ Việt Nam ---------- */
+    function tickClock(){
+      $('#clock').textContent = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Ho_Chi_Minh' });
+    }
+    tickClock(); setInterval(tickClock, 1000);
 
     /* ---------- Discord Live Sync (Lanyard) ---------- */
     var liveDot = $('#liveDot'), liveText = $('#liveText'), liveArt = $('#liveArt'),
