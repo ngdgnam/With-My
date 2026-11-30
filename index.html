@@ -243,7 +243,7 @@
   .live:hover,.live:focus-within{ border-color:var(--accent); background:rgba(255,255,255,.09); }
   /* ---------- hồ sơ Discord: avatar, trang trí, bảng tên ---------- */
   .dc-me{ position:relative; isolation:isolate; display:flex; align-items:center; gap:12px; min-height:60px; padding:4px 6px; border-radius:12px; overflow:hidden; }
-  .dc-me[hidden], .dc-me [hidden]{ display:none; }
+  .dc-me [hidden]{ display:none; }
   .dc-av{ position:relative; flex:none; width:52px; height:52px; display:grid; place-items:center; }
   .dc-av .pic{ width:42px; height:42px; border-radius:50%; object-fit:cover; }
   .dc-av .deco{ position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
@@ -265,15 +265,17 @@
   .live-top .st{ display:inline-flex; align-items:center; gap:8px; min-width:0; }
   .live-top .st i{ flex:none; width:9px; height:9px; border-radius:50%; background:#747f8d; color:#747f8d; box-shadow:0 0 10px currentColor; transition:background .3s, color .3s; }
   .live-top small{ font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); font-weight:500; }
-  .live-act{ display:grid; grid-template-columns:52px minmax(0,1fr); gap:12px; align-items:center; }
   .live-art{
     width:52px; height:52px; border-radius:12px; overflow:hidden; display:grid; place-items:center;
     background:rgba(255,255,255,.08); border:1px solid var(--line); color:var(--muted); font-size:11px; font-weight:600;
   }
+  .live-art:not(:has(img)){ display:none; }  /* chỉ hiện ô ảnh khi có ảnh thật */
+  .live-art{ flex:none; width:52px; height:52px; }
   .live-art img{ width:100%; height:100%; object-fit:cover; display:block; }
-  .live-txt{ min-width:0; display:flex; flex-direction:column; }
+  .live-txt{ flex:1; min-width:0; display:flex; flex-direction:column; text-shadow:0 1px 4px rgba(0,0,0,.8); }
+  .live-kind[hidden]{ display:none; }
   .live-kind{ font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:#bcbcc6; }
-  .live-name{ font-weight:600; font-size:14.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .live-name{ font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .live-detail{ font-size:12.5px; color:#c8c8d0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .live-detail:empty{ display:none; }
   .live-time{ font-size:12.5px; color:#7ee2a0; font-variant-numeric:tabular-nums; }
@@ -408,25 +410,23 @@
           <span class="st"><i id="liveDot"></i><span id="liveText">Đang kết nối…</span></span>
           <small>Discord live</small>
         </div>
-        <div class="dc-me" id="dcMe" hidden>
+        <div class="dc-me" id="dcMe">
           <span class="dc-av">
             <img class="pic" id="dcAv" src="avatar.jpg" alt="Avatar Discord">
             <img class="deco" id="dcDeco" alt="" hidden>
           </span>
-          <span class="dc-names">
-            <b id="dcDisplay"></b>
-            <span class="dc-tag" id="dcTag" hidden><img id="dcBadge" alt="" hidden><span id="dcTagText"></span></span>
-          </span>
-        </div>
-        <div class="live-act">
-          <div class="live-art" id="liveArt"></div>
           <div class="live-txt">
-            <span class="live-kind" id="liveKind">Hoạt động</span>
-            <b class="live-name" id="liveName">Chưa có dữ liệu</b>
+            <span class="dc-names">
+              <b id="dcDisplay">GZW_Wolfsamson</b>
+              <span class="dc-tag" id="dcTag" hidden><img id="dcBadge" alt="" hidden><span id="dcTagText"></span></span>
+            </span>
+            <span class="live-kind" id="liveKind" hidden></span>
+            <span class="live-name" id="liveName">Chưa có dữ liệu</span>
             <div class="live-detail" id="liveDetail"></div>
             <div class="live-time" id="liveTime" aria-live="off"></div>
             <div class="live-bar" id="liveBarWrap" hidden><i id="liveBar"></i></div>
           </div>
+          <div class="live-art" id="liveArt"></div>
         </div>
         <button class="live-add" id="discordBtn" type="button" aria-label="Kết bạn Discord: nguyendangnam_17">
           <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M20.317 4.369a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.211.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.6 12.6 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.369a.07.07 0 0 0-.032.027C.533 9.09-.32 13.68.099 18.213a.082.082 0 0 0 .031.056 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.099.246.197.373.291a.077.077 0 0 1-.006.128 12.3 12.3 0 0 1-1.873.892.076.076 0 0 0-.04.106c.36.699.772 1.364 1.225 1.994a.076.076 0 0 0 .084.028 19.83 19.83 0 0 0 6.002-3.03.077.077 0 0 0 .032-.055c.5-5.177-.838-9.727-3.548-13.818a.06.06 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.211 0 2.176 1.096 2.157 2.419 0 1.334-.955 2.419-2.157 2.419zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.211 0 2.176 1.096 2.157 2.419 0 1.334-.946 2.419-2.157 2.419z"/></svg>
@@ -639,7 +639,6 @@
       setImg(dcBadge, tag && g.badge && g.identity_guild_id ? CDN + 'guild-tag-badges/' + g.identity_guild_id + '/' + g.badge + '.png?size=32' : '');
       var plate = u.collectibles && u.collectibles.nameplate;
       setPlate(plate && plate.asset ? plate.asset : null);
-      $('#dcMe').hidden = false;
     }
 
     function applyPresence(d){
@@ -669,11 +668,12 @@
         actTimes = game.timestamps || null;
       } else {
         var txt = custom && custom.state;
-        liveKind.textContent = txt ? 'Trạng thái' : 'Hoạt động';
+        liveKind.textContent = txt ? 'Trạng thái' : '';
         liveName.textContent = txt || 'Không có hoạt động';
         liveDetail.textContent = '';
         liveArt.textContent = 'ZZ';
       }
+      liveKind.hidden = !liveKind.textContent;
       tickLive();
     }
     /* đổi mili giây thành 0:05, 12:34 hoặc 1:02:03 */
