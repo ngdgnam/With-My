@@ -241,6 +241,18 @@
   }
   .live{ position:relative; transition:border-color .2s, background .2s; }
   .live:hover,.live:focus-within{ border-color:var(--accent); background:rgba(255,255,255,.09); }
+  /* ---------- hồ sơ Discord: avatar, trang trí, bảng tên ---------- */
+  .dc-me{ position:relative; isolation:isolate; display:flex; align-items:center; gap:12px; min-height:60px; padding:4px 6px; border-radius:12px; overflow:hidden; }
+  .dc-me[hidden], .dc-me [hidden]{ display:none; }
+  .dc-av{ position:relative; flex:none; width:52px; height:52px; display:grid; place-items:center; }
+  .dc-av .pic{ width:42px; height:42px; border-radius:50%; object-fit:cover; }
+  .dc-av .deco{ position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+  .dc-names{ min-width:0; display:flex; align-items:center; flex-wrap:wrap; gap:2px 8px; }
+  .dc-names b{ font-size:15px; font-weight:600; overflow-wrap:anywhere; text-shadow:0 1px 4px rgba(0,0,0,.8); }
+  .dc-tag{ display:inline-flex; align-items:center; gap:4px; padding:1px 6px; border-radius:6px; font-size:11.5px; font-weight:600; background:rgba(0,0,0,.45); }
+  .dc-tag img{ width:14px; height:14px; }
+  .dc-plate{ position:absolute; z-index:-1; top:0; right:0; height:100%; width:100%; object-fit:cover; object-position:right center; }
+
   .live-add{
     display:flex; align-items:center; gap:10px; width:100%; padding:10px 2px 0; text-align:left;
     border:0; border-top:1px solid var(--line); background:none; color:var(--ink); font:inherit; font-size:13px; cursor:pointer;
@@ -395,6 +407,16 @@
         <div class="live-top">
           <span class="st"><i id="liveDot"></i><span id="liveText">Đang kết nối…</span></span>
           <small>Discord live</small>
+        </div>
+        <div class="dc-me" id="dcMe" hidden>
+          <span class="dc-av">
+            <img class="pic" id="dcAv" src="avatar.jpg" alt="Avatar Discord">
+            <img class="deco" id="dcDeco" alt="" hidden>
+          </span>
+          <span class="dc-names">
+            <b id="dcDisplay"></b>
+            <span class="dc-tag" id="dcTag" hidden><img id="dcBadge" alt="" hidden><span id="dcTagText"></span></span>
+          </span>
         </div>
         <div class="live-act">
           <div class="live-art" id="liveArt"></div>
@@ -573,7 +595,55 @@
     var spotifyRange = null, actTimes = null;
     var KIND = { 0: 'Đang chơi', 1: 'Đang phát trực tiếp', 2: 'Đang nghe', 3: 'Đang xem', 5: 'Đang thi đấu' };
 
+    /* ---------- đồng bộ hồ sơ từ Discord (đổi trên Discord là web đổi theo) ---------- */
+    var CDN = 'https://cdn.discordapp.com/';
+    var dcAv = $('#dcAv'), dcDeco = $('#dcDeco'), dcBadge = $('#dcBadge'), plateKey = null;
+    dcAv.onerror = function(){ if (dcAv.getAttribute('src') !== AVATAR) dcAv.src = AVATAR; };
+    [dcDeco, dcBadge].forEach(function(i){
+      i.onload = function(){ i.hidden = false; };
+      i.onerror = function(){ i.hidden = true; };
+    });
+    /* chỉ tải lại ảnh khi link thay đổi, để ảnh động không bị chạy lại từ đầu */
+    function setImg(img, url){
+      if (img.getAttribute('data-url') === url) return;
+      img.setAttribute('data-url', url);
+      if (url) img.src = url; else { img.hidden = true; img.removeAttribute('src'); }
+    }
+    function setPlate(asset){
+      if (asset === plateKey) return;
+      plateKey = asset;
+      var box = $('#dcMe'), old = box.querySelector('.dc-plate');
+      if (old) old.remove();
+      if (!asset) return;
+      var base = CDN + 'assets/collectibles/' + asset, el;
+      if (reduce){
+        el = document.createElement('img'); el.alt = ''; el.src = base + 'static.png';
+        el.onerror = function(){ el.remove(); };
+      } else {
+        el = document.createElement('video');
+        el.muted = true; el.loop = true; el.autoplay = true; el.setAttribute('playsinline', '');
+        el.setAttribute('aria-hidden', 'true'); el.poster = base + 'static.png'; el.src = base + 'asset.webm';
+      }
+      el.className = 'dc-plate'; box.insertBefore(el, box.firstChild);
+    }
+    function applyProfile(u){
+      if (!u || !u.id) return;
+      var av = u.avatar ? CDN + 'avatars/' + u.id + '/' + u.avatar + (u.avatar.indexOf('a_') === 0 ? '.gif' : '.png') + '?size=128' : AVATAR;
+      if (dcAv.getAttribute('data-url') !== av){ dcAv.setAttribute('data-url', av); dcAv.src = av; }
+      var deco = u.avatar_decoration_data;
+      setImg(dcDeco, deco && deco.asset ? CDN + 'avatar-decoration-presets/' + deco.asset + '.png' : '');
+      $('#dcDisplay').textContent = u.display_name || u.global_name || u.username || '';
+      var g = u.primary_guild, tag = g && g.identity_enabled !== false && g.tag;
+      $('#dcTag').hidden = !tag;
+      $('#dcTagText').textContent = tag || '';
+      setImg(dcBadge, tag && g.badge && g.identity_guild_id ? CDN + 'guild-tag-badges/' + g.identity_guild_id + '/' + g.badge + '.png?size=32' : '');
+      var plate = u.collectibles && u.collectibles.nameplate;
+      setPlate(plate && plate.asset ? plate.asset : null);
+      $('#dcMe').hidden = false;
+    }
+
     function applyPresence(d){
+      applyProfile(d.discord_user);
       var s = ST[d.discord_status] || ST.offline;
       liveDot.style.background = s[1]; liveDot.style.color = s[1];
       avDot.style.background = s[1]; avDot.hidden = false;
