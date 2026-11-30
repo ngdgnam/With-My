@@ -336,7 +336,7 @@
   /* ---------- màn hình chào ---------- */
   /* màn hình chào: lớp sương mờ + dấu hỏi. Rê chuột / ngón tay để lau sương, lại gần thì ? hóa tim */
   .splash{
-    --x:50%; --y:50%;
+    --x:-400px; --y:-400px; touch-action:none; overflow:hidden;
     position:fixed; inset:0; z-index:30; display:grid; place-items:center; width:100%; padding:24px; cursor:pointer;
     background:none; color:var(--ink);
     transition:opacity .9s ease .35s, visibility 0s 1.25s;
@@ -363,6 +363,32 @@
   body.entered .heart .l{ transform:translate(-46px,34px) rotate(-32deg); opacity:0; }
   body.entered .heart .r{ transform:translate(46px,42px) rotate(30deg); opacity:0; }
   body.entered .splash{ opacity:0; visibility:hidden; pointer-events:none; }
+  /* câu chữ ẩn: chỉ đọc được ở vùng vừa lau */
+  .secret{
+    position:absolute; inset:0; display:flex; justify-content:center; align-items:flex-start; pointer-events:none;
+    padding:calc(50vh + 78px) 24px 0; text-align:center; font-size:17px; font-weight:500; letter-spacing:.02em; text-shadow:0 1px 8px #000;
+    -webkit-mask-image:radial-gradient(circle 150px at var(--x) var(--y), #000 0, #000 45%, transparent 100%);
+    mask-image:radial-gradient(circle 150px at var(--x) var(--y), #000 0, #000 45%, transparent 100%);
+  }
+  .secret span{ max-width:340px; }
+  /* trái tim đập, càng lại gần càng nhanh (tốc độ chỉnh trong JavaScript) */
+  .splash.near .heart{ animation:beat 1.3s ease-in-out infinite; }
+  @keyframes beat{ 0%,40%,100%{ scale:1; } 10%{ scale:1.18; } 20%{ scale:1; } 28%{ scale:1.12; } }
+  /* mưa trên kính */
+  .drop{
+    position:absolute; left:var(--x0); top:-30px; width:var(--w); height:calc(var(--w) * 1.35); pointer-events:none; opacity:0;
+    border-radius:50% 50% 50% 50% / 62% 62% 40% 40%;
+    background:radial-gradient(circle at 35% 70%, rgba(255,255,255,.75), rgba(255,255,255,.12) 35%, rgba(0,0,0,.18) 75%, rgba(255,255,255,.35));
+    box-shadow:0 2px 3px rgba(0,0,0,.45);
+    animation:slide var(--t) cubic-bezier(.5,0,.7,1) var(--d) infinite;
+  }
+  .drop::before{ content:""; position:absolute; left:50%; bottom:80%; width:1px; height:46px; background:linear-gradient(transparent, rgba(255,255,255,.28)); }
+  /* giọt nước trượt từng đoạn: chảy, khựng lại, rồi chảy tiếp */
+  @keyframes slide{
+    0%{ transform:translateY(0); opacity:0; } 6%{ opacity:.85; } 30%{ transform:translateY(22vh); } 46%{ transform:translateY(25vh); }
+    70%{ transform:translateY(62vh); } 78%{ transform:translateY(64vh); opacity:.8; } 100%{ transform:translateY(112vh); opacity:0; }
+  }
+  @media (prefers-reduced-motion:reduce){ .drop{ display:none; } .splash.near .heart{ animation:none; } }
   @keyframes breathe{ 0%,100%{ scale:1; } 50%{ scale:1.1; } }
 
   .splash[hidden]{ display:none; }
@@ -599,6 +625,7 @@
   <audio id="bgm" src="music.mp3" loop preload="auto"></audio>
   <button class="splash" id="splash" type="button" aria-label="Chạm để vào trang">
     <span class="fog" aria-hidden="true"></span>
+    <span class="secret" aria-hidden="true"><span>Some people leave, but the rain still sounds like them.</span></span>
     <span class="mark" id="mark" aria-hidden="true">
       <span class="q">?</span>
       <span class="heart"><svg class="l" viewBox="0 0 100 100"><path d="M50 86C22 66 8 50 8 33C8 20 18 11 30 11c9 0 16 5 20 12c4-7 11-12 20-12c12 0 22 9 22 22c0 17-14 33-42 53Z"/></svg><svg class="r" viewBox="0 0 100 100"><path d="M50 86C22 66 8 50 8 33C8 20 18 11 30 11c9 0 16 5 20 12c4-7 11-12 20-12c12 0 22 9 22 22c0 17-14 33-42 53Z"/></svg></span>
@@ -666,11 +693,26 @@
     splash.addEventListener('click', enter);
 
     /* ---------- lau sương + dấu hỏi hóa tim khi lại gần ---------- */
+    var heart = splash.querySelector('.heart');
+    if (!reduce){
+      for (var n = 0, total = innerWidth < 600 ? 12 : 24; n < total; n++){
+        var drop = document.createElement('span'), t = 7 + Math.random() * 9;
+        drop.className = 'drop'; drop.setAttribute('aria-hidden', 'true');
+        drop.style.setProperty('--x0', ((n + Math.random()) / total * 100) + '%');
+        drop.style.setProperty('--w', (5 + Math.random() * 7) + 'px');
+        drop.style.setProperty('--t', t + 's'); drop.style.setProperty('--d', (-Math.random() * t) + 's');  /* số âm: mưa có sẵn ngay khi mở trang */
+        splash.insertBefore(drop, $('#mark'));
+      }
+    }
     function wipe(ev){
       if (document.body.classList.contains('entered')) return;
       splash.style.setProperty('--x', ev.clientX + 'px'); splash.style.setProperty('--y', ev.clientY + 'px');
       var r = $('#mark').getBoundingClientRect();
-      splash.classList.toggle('near', Math.hypot(ev.clientX - r.left - r.width / 2, ev.clientY - r.top - r.height / 2) < 120);
+      var d = Math.hypot(ev.clientX - r.left - r.width / 2, ev.clientY - r.top - r.height / 2);
+      splash.classList.toggle('near', d < 200);
+      if (heart.getAnimations) heart.getAnimations().forEach(function(a){
+        if (a.animationName === 'beat') a.updatePlaybackRate(1 + 2.5 * Math.max(0, 1 - d / 200));  /* gần nhất: nhanh gấp 3,5 lần */
+      });
     }
     splash.addEventListener('pointermove', wipe);
     splash.addEventListener('pointerdown', wipe);
@@ -689,10 +731,13 @@
       }
     }
     addEventListener('pointerdown', function(ev){
-      wave(ev.clientX, ev.clientY, !document.body.classList.contains('entered'));
+      if (document.body.classList.contains('entered')) wave(ev.clientX, ev.clientY, false);
     }, true);
-    /* vào trang bằng bàn phím cũng có sóng, phát từ giữa màn hình */
-    splash.addEventListener('click', function(ev){ if (ev.detail === 0) wave(innerWidth / 2, innerHeight / 2, true); }, true);
+    /* lúc vào trang: sóng lớn từ chỗ bấm (bàn phím thì từ giữa màn hình) */
+    splash.addEventListener('click', function(ev){
+      if (document.body.classList.contains('entered')) return;
+      wave(ev.detail ? ev.clientX : innerWidth / 2, ev.detail ? ev.clientY : innerHeight / 2, true);
+    }, true);
 
     /* ======== CẤU HÌNH NHANH ======== */
     var DISCORD_ID = '1167056839700136038';  /* Discord ID: cần vào server Lanyard (github.com/Phineas/lanyard) thì thẻ trạng thái mới hiện */
