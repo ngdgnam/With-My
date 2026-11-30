@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#08080a">
 <title>GZW_Wolfsamson</title>
+<!-- thẻ xem trước khi chia sẻ link (Discord, Facebook, Zalo...). Đổi ảnh: thay file og.jpg -->
+<meta name="description" content="I still save you a place in a heart you no longer visit.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ngdgnam.github.io/With-My/">
+<meta property="og:title" content="@ngdgnam — GZW_Wolfsamson">
+<meta property="og:description" content="I still save you a place in a heart you no longer visit.">
+<meta property="og:image" content="https://ngdgnam.github.io/With-My/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/jpeg" href="avatar.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -422,6 +432,15 @@
   .handle{ display:block; color:#d4d4d8; text-shadow:0 1px 4px rgba(0,0,0,.9); font-size:13px; font-family:ui-monospace,Menlo,Consolas,monospace; }
   .tagline{ justify-content:flex-start; margin:8px 0 16px; color:var(--ink); font-size:15px; font-weight:600; }
   .live{ margin-bottom:14px; }
+  .tagline{ display:block; height:auto; min-height:3.1em; line-height:1.5; }
+  /* ---------- sóng khi bấm chuột / chạm ---------- */
+  .wave{
+    position:fixed; z-index:90; width:30px; height:30px; margin:-15px 0 0 -15px; border-radius:50%; pointer-events:none;
+    border:1.5px solid rgba(255,255,255,.85); box-shadow:0 0 12px rgba(200,215,255,.6), inset 0 0 8px rgba(200,215,255,.4);
+    opacity:0; animation:wave .7s cubic-bezier(.2,.7,.3,1) var(--d,0s) forwards;
+  }
+  .wave.big{ width:90px; height:90px; margin:-45px 0 0 -45px; animation-duration:1.3s; }
+  @keyframes wave{ 0%{ opacity:.9; transform:scale(.2); } 100%{ opacity:0; transform:scale(var(--to,3.4)); } }
 
   .player{
     display:flex; align-items:center; gap:14px; padding:12px 14px; border-radius:16px;
@@ -634,6 +653,25 @@
     }
     splash.addEventListener('click', enter);
 
+    /* ---------- gợn sóng: bấm ở đâu sóng lan ra từ đó, lúc vào trang thì sóng lớn ---------- */
+    function wave(x, y, big){
+      if (reduce) return;
+      var to = big ? Math.ceil(Math.hypot(innerWidth, innerHeight) / 40) : 3.4;
+      for (var i = 0; i < (big ? 4 : 2); i++){
+        var w = document.createElement('span');
+        w.className = big ? 'wave big' : 'wave'; w.setAttribute('aria-hidden', 'true');
+        w.style.left = x + 'px'; w.style.top = y + 'px';
+        w.style.setProperty('--d', (i * (big ? .16 : .12)) + 's'); w.style.setProperty('--to', to);
+        w.addEventListener('animationend', function(){ this.remove(); });
+        document.body.appendChild(w);
+      }
+    }
+    addEventListener('pointerdown', function(ev){
+      wave(ev.clientX, ev.clientY, !document.body.classList.contains('entered'));
+    }, true);
+    /* vào trang bằng bàn phím cũng có sóng, phát từ giữa màn hình */
+    splash.addEventListener('click', function(ev){ if (ev.detail === 0) wave(innerWidth / 2, innerHeight / 2, true); }, true);
+
     /* ======== CẤU HÌNH NHANH ======== */
     var DISCORD_ID = '1167056839700136038';  /* Discord ID: cần vào server Lanyard (github.com/Phineas/lanyard) thì thẻ trạng thái mới hiện */
     var AVATAR = 'avatar.jpg';               /* đổi thành 'avatar.gif' hoặc 'avatar.webp' để dùng avatar động */
@@ -840,7 +878,7 @@
     connectLanyard();
 
     /* ---------- dòng chữ tự gõ ---------- */
-    var phrases = ['Chào bạn, rất vui được gặp', 'Discord: nguyendangnam_17', 'Instagram: @ngg_nam207', 'GitHub: ngdgnam', 'Bật loa lên nhé'];
+    var phrases = ['I still save you a place in a heart you no longer visit.'];
     var typeEl = $('#type');
     function startTyping(){
       if (reduce){ typeEl.textContent = phrases[0]; return; }
