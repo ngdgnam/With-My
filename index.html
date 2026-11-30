@@ -334,23 +334,36 @@
   body.entered .card.tilt-on{ animation:none; opacity:1; transform:none; }
 
   /* ---------- màn hình chào ---------- */
+  /* màn hình chào: lớp sương mờ + dấu hỏi. Rê chuột / ngón tay để lau sương, lại gần thì ? hóa tim */
   .splash{
-    position:fixed; inset:0; z-index:30; display:grid; place-items:center; text-align:center;
-    background:rgba(4,4,6,.82); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
-    transition:opacity .8s ease, backdrop-filter .8s ease, visibility 0s .8s;
-    padding:24px; cursor:pointer; width:100%; color:var(--ink);
+    --x:50%; --y:50%;
+    position:fixed; inset:0; z-index:30; display:grid; place-items:center; width:100%; padding:24px; cursor:pointer;
+    background:none; color:var(--ink);
+    transition:opacity .9s ease .35s, visibility 0s 1.25s;
   }
-  body.entered .splash{ opacity:0; visibility:hidden; backdrop-filter:blur(0); -webkit-backdrop-filter:blur(0); pointer-events:none; }
-  .splash-in{ display:flex; flex-direction:column; align-items:center; gap:14px; }
-  .splash img{ width:84px; height:84px; border-radius:50%; object-fit:cover; border:2px solid rgba(255,255,255,.25); box-shadow:0 0 40px var(--glow); }
-  .splash .s-name{ font-family:var(--font-display); font-weight:700; font-size:clamp(28px,8vw,36px); letter-spacing:.03em; white-space:nowrap; }
-  .splash .s-go{
-    margin-top:6px; padding:12px 26px; border-radius:99px; border:1px solid rgba(248,250,252,.5);
-    background:rgba(248,250,252,.08); letter-spacing:.14em; text-transform:uppercase; font-size:12.5px; font-weight:600;
-    animation:breathe 2.2s ease-in-out infinite;
+  .fog{
+    position:absolute; inset:0; pointer-events:none;
+    background:rgba(22,22,28,.74); backdrop-filter:blur(30px) saturate(80%); -webkit-backdrop-filter:blur(30px) saturate(80%);
+    -webkit-mask-image:radial-gradient(circle 170px at var(--x) var(--y), transparent 0, rgba(0,0,0,.15) 40%, #000 100%);
+    mask-image:radial-gradient(circle 170px at var(--x) var(--y), transparent 0, rgba(0,0,0,.15) 40%, #000 100%);
   }
-  .splash .s-sub{ font-size:12px; color:var(--muted); }
-  @keyframes breathe{ 0%,100%{ box-shadow:0 0 0 0 rgba(248,250,252,.35); } 50%{ box-shadow:0 0 0 12px rgba(248,250,252,0); } }
+  .mark{ position:relative; width:96px; height:96px; display:grid; place-items:center; animation:breathe 2.8s ease-in-out infinite; }
+  .mark > *{ grid-area:1/1; transition:opacity .35s, transform .35s; }
+  .mark .q{ font-family:var(--font-body); font-weight:600; font-size:44px; line-height:1; text-shadow:0 0 18px rgba(255,255,255,.65); }
+  .mark .heart{ position:relative; width:64px; height:64px; opacity:0; transform:scale(.5); }
+  .mark .heart svg{
+    position:absolute; inset:0; width:100%; height:100%; overflow:visible; fill:#f8fafc;
+    filter:drop-shadow(0 0 10px rgba(255,255,255,.7)); transition:transform .9s cubic-bezier(.2,.7,.3,1), opacity .9s;
+  }
+  /* hai nửa trái tim, cắt theo đường nứt zíc zắc */
+  .mark .heart .l{ clip-path:polygon(-20% -20%,50% -20%,50% 25%,42% 40%,56% 55%,45% 70%,50% 120%,-20% 120%); }
+  .mark .heart .r{ clip-path:polygon(50% -20%,120% -20%,120% 120%,50% 120%,45% 70%,56% 55%,42% 40%,50% 25%); }
+  .splash.near .q,.splash:focus-visible .q,body.entered .q{ opacity:0; transform:scale(.5); }
+  .splash.near .heart,.splash:focus-visible .heart,body.entered .heart{ opacity:1; transform:scale(1); }
+  body.entered .heart .l{ transform:translate(-46px,34px) rotate(-32deg); opacity:0; }
+  body.entered .heart .r{ transform:translate(46px,42px) rotate(30deg); opacity:0; }
+  body.entered .splash{ opacity:0; visibility:hidden; pointer-events:none; }
+  @keyframes breathe{ 0%,100%{ scale:1; } 50%{ scale:1.1; } }
 
   .splash[hidden]{ display:none; }
 
@@ -402,7 +415,7 @@
     .tagline{ margin-bottom:14px; }
   }
   @media (prefers-reduced-motion:reduce){
-    .name,.card::before,.smoke,.avatar-wrap,.avatar-ring,.avatar-ring::after,.ember,.splash .s-go,.tagline .type::after{ animation:none !important; }
+    .name,.card::before,.smoke,.avatar-wrap,.avatar-ring,.avatar-ring::after,.ember,.mark,.tagline .type::after{ animation:none !important; }
     body.entered .rise,body.entered .card{ animation:none !important; opacity:1; transform:none; }
     .rise,.card{ opacity:1; transform:none; }
   }
@@ -585,11 +598,10 @@
 
   <audio id="bgm" src="music.mp3" loop preload="auto"></audio>
   <button class="splash" id="splash" type="button" aria-label="Chạm để vào trang">
-    <span class="splash-in">
-      <img src="avatar.jpg" alt="">
-      <span class="s-name">GZW_Wolfsamson</span>
-      <span class="s-go">Chạm để vào</span>
-      <span class="s-sub">Trang có nhạc nền, bật loa nhé</span>
+    <span class="fog" aria-hidden="true"></span>
+    <span class="mark" id="mark" aria-hidden="true">
+      <span class="q">?</span>
+      <span class="heart"><svg class="l" viewBox="0 0 100 100"><path d="M50 86C22 66 8 50 8 33C8 20 18 11 30 11c9 0 16 5 20 12c4-7 11-12 20-12c12 0 22 9 22 22c0 17-14 33-42 53Z"/></svg><svg class="r" viewBox="0 0 100 100"><path d="M50 86C22 66 8 50 8 33C8 20 18 11 30 11c9 0 16 5 20 12c4-7 11-12 20-12c12 0 22 9 22 22c0 17-14 33-42 53Z"/></svg></span>
     </span>
   </button>
 
@@ -649,9 +661,19 @@
         orientAsked = true;
         DeviceOrientationEvent.requestPermission().then(function(r){ if (r === 'granted') listenTilt(); }).catch(function(){});
       }
-      setTimeout(function(){ splash.setAttribute('hidden',''); startTyping(); glitchLoop(); }, 850);
+      setTimeout(function(){ splash.setAttribute('hidden',''); startTyping(); glitchLoop(); }, 1300);
     }
     splash.addEventListener('click', enter);
+
+    /* ---------- lau sương + dấu hỏi hóa tim khi lại gần ---------- */
+    function wipe(ev){
+      if (document.body.classList.contains('entered')) return;
+      splash.style.setProperty('--x', ev.clientX + 'px'); splash.style.setProperty('--y', ev.clientY + 'px');
+      var r = $('#mark').getBoundingClientRect();
+      splash.classList.toggle('near', Math.hypot(ev.clientX - r.left - r.width / 2, ev.clientY - r.top - r.height / 2) < 120);
+    }
+    splash.addEventListener('pointermove', wipe);
+    splash.addEventListener('pointerdown', wipe);
 
     /* ---------- gợn sóng: bấm ở đâu sóng lan ra từ đó, lúc vào trang thì sóng lớn ---------- */
     function wave(x, y, big){
