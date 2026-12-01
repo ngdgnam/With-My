@@ -555,17 +555,30 @@
   .sheet h2{ position:relative; text-shadow:0 0 14px rgba(200,215,255,.6); }
   .sheet h2::after{ content:""; display:block; width:70px; height:1px; margin:8px auto 0; background:linear-gradient(90deg,transparent,#dbe4ff,transparent); }
   .sheet .btn{
-    position:relative; overflow:hidden; background:rgba(210,222,250,.07); border:1px solid rgba(214,222,240,.22); color:var(--ink);
+    position:relative; overflow:hidden; padding-inline:42px; background-color:rgba(210,222,250,.07); border:1px solid rgba(214,222,240,.22); color:var(--ink);
     transition:transform .2s, border-color .2s, box-shadow .2s, background .2s;
   }
   .sheet .btn::before{ content:""; position:absolute; top:0; bottom:0; left:-60%; width:40%; background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent); transform:skewX(-18deg); transition:left .6s; }
   .sheet .btn::after{ content:"→"; position:absolute; right:16px; top:50%; translate:0 -50%; opacity:0; transform:translateX(-6px); transition:.2s; }
-  .sheet .btn:hover,.sheet .btn:focus-visible{ transform:translateY(-2px); border-color:#dbe4ff; background:rgba(210,222,250,.14); box-shadow:0 6px 20px rgba(160,185,240,.28); }
+  .sheet .btn:hover,.sheet .btn:focus-visible{ transform:translateY(-2px); border-color:#dbe4ff; background-color:rgba(210,222,250,.14); box-shadow:0 6px 20px rgba(160,185,240,.28); }
   .sheet .btn:hover::before,.sheet .btn:focus-visible::before{ left:120%; }
   .sheet .btn:hover::after,.sheet .btn:focus-visible::after{ opacity:1; transform:none; }
   .overlay.show .sheet .btn{ animation:btnIn .5s ease calc(.25s + var(--n,0) * .1s) backwards; }
   @keyframes btnIn{ from{ opacity:0; translate:0 14px; } }
   @media (prefers-reduced-motion:reduce){ .overlay.show .wolf *,.overlay.show .sheet .btn{ animation:none !important; } }
+  /* đầu sói trên nút: mắt sáng xanh khi rê hoặc chạm */
+  .sheet .btn{ background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20fill%3D%27%23e8eeff%27%20d%3D%27M3%201l5.5%205h7L21%201l-.5%2010%202%203-4.500%202.500L14%2023h-4l-4-6.500L1.500%2014l2-3z%27/%3E%3Cpath%20fill%3D%27%231b2030%27%20d%3D%27M6.500%2011l4%201.500-1%201.800zM17.500%2011l-4%201.500%201%201.800zM10.300%2019.500h3.400L12%2022z%27/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:14px 50%; background-size:20px 20px; }
+  .sheet .btn:hover,.sheet .btn:focus-visible,.sheet .btn:active{ background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20fill%3D%27%23e8eeff%27%20d%3D%27M3%201l5.5%205h7L21%201l-.5%2010%202%203-4.500%202.500L14%2023h-4l-4-6.500L1.500%2014l2-3z%27/%3E%3Cpath%20fill%3D%27%233b82f6%27%20d%3D%27M6.500%2011l4%201.500-1%201.800zM17.500%2011l-4%201.500%201%201.800zM10.300%2019.500h3.400L12%2022z%27/%3E%3C/svg%3E"); }
+  /* dấu chân sói chạy ra từ nút */
+  .paw{
+    position:fixed; z-index:95; width:18px; height:18px; margin:-9px 0 0 -9px; pointer-events:none; opacity:0;
+    fill:#e8eeff; filter:drop-shadow(0 0 5px rgba(170,195,255,.9)); animation:paw .9s ease-out var(--d) forwards;
+  }
+  @keyframes paw{
+    0%{ opacity:0; transform:translate(var(--px),var(--py)) rotate(var(--a)) scale(1.5); }
+    20%{ opacity:1; transform:translate(var(--px),var(--py)) rotate(var(--a)) scale(1); }
+    100%{ opacity:0; transform:translate(var(--px),var(--py)) rotate(var(--a)) scale(.9); }
+  }
   .links .link:hover,.links .link:focus-visible{ background:none; border-color:transparent; box-shadow:none; }
   .link .rip{ animation-name:ripSmall; }
   @keyframes ripSmall{ to{ transform:translate(-50%,-50%) scale(6); opacity:0; } }
@@ -1216,6 +1229,31 @@
       sh.insertBefore(t.content.firstChild, sh.firstChild);
       sh.querySelectorAll('.btn').forEach(function(b, n){ b.style.setProperty('--n', n); });
     });
+
+    /* ---------- dấu chân sói: bấm nút nào cũng có vết chân đi lên ---------- */
+    var PAW = '<ellipse cx="12" cy="16.500" rx="6" ry="5"/><circle cx="4.500" cy="10" r="2.600"/><circle cx="9" cy="5" r="2.800"/><circle cx="15" cy="5" r="2.800"/><circle cx="19.500" cy="10" r="2.600"/>';
+    function paws(x, y){
+      if (reduce) return;
+      var turn = (Math.random() - .5) * 1.4;   /* mỗi lần đi một hướng hơi khác */
+      for (var n = 0; n < 5; n++){
+        var el = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        el.setAttribute('class', 'paw'); el.setAttribute('viewBox', '0 0 24 24'); el.setAttribute('aria-hidden', 'true');
+        el.innerHTML = PAW;
+        var far = 20 + n * 24, side = n % 2 ? 11 : -11;   /* chân trái, chân phải xen kẽ */
+        el.style.left = x + 'px'; el.style.top = y + 'px';
+        el.style.setProperty('--px', (Math.sin(turn) * far + Math.cos(turn) * side) + 'px');
+        el.style.setProperty('--py', (-Math.cos(turn) * far + Math.sin(turn) * side) + 'px');
+        el.style.setProperty('--a', turn + 'rad'); el.style.setProperty('--d', (n * .11) + 's');
+        el.addEventListener('animationend', function(){ this.remove(); });
+        document.body.appendChild(el);
+      }
+    }
+    document.addEventListener('click', function(ev){
+      var b = ev.target.closest && ev.target.closest('.link,.btn,.play,.live-add,.sheet .x');
+      if (!b) return;
+      if (ev.detail){ paws(ev.clientX, ev.clientY); }
+      else { var r = b.getBoundingClientRect(); paws(r.left + r.width / 2, r.top + r.height / 2); }  /* bấm bằng bàn phím */
+    }, true);
 
     var lastFocus = null;
     function open(id, from){ lastFocus = from; var o = $(id); o.classList.add('show'); var f = o.querySelector('a.btn,button.btn,.x'); if (f) f.focus({ preventScroll: true }); }
