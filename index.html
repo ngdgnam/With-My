@@ -454,19 +454,6 @@
   /* khói bay quanh avatar */
   .av-smoke{ position:absolute; left:50%; top:50%; width:220px; height:220px; translate:-50% -55%; pointer-events:none; z-index:0; -webkit-mask-image:radial-gradient(closest-side,#000 60%,transparent 100%); mask-image:radial-gradient(closest-side,#000 60%,transparent 100%); }
   .avatar-wrap .avatar{ position:relative; z-index:1; box-shadow:0 0 22px 4px rgba(225,230,244,.35); }
-  /* trăng đêm nay */
-  .moonpill{
-    display:flex; align-items:center; gap:10px; margin:0 0 4px auto; padding:7px 16px 7px 8px; border-radius:99px; text-align:left; cursor:pointer;
-    background:rgba(14,16,26,.55); border:1px solid rgba(214,222,240,.28); color:var(--ink); font:inherit; box-shadow:0 6px 18px rgba(0,0,0,.35);
-  }
-  .moonpill:hover,.moonpill:focus-visible{ border-color:#dbe4ff; box-shadow:0 0 22px rgba(180,200,255,.45); }
-  .moonpill svg{ flex:none; width:34px; height:34px; filter:drop-shadow(0 0 6px rgba(220,230,255,.65)); }
-  .moonpill small{ display:block; font-size:10.5px; color:#c3cadb; letter-spacing:.04em; }
-  .moonpill b{ display:block; font-size:12.5px; font-weight:600; }
-  .moonpill.howling svg{ animation:moonPulse 1.4s ease; }
-  @keyframes moonPulse{ 30%{ scale:1.35; filter:drop-shadow(0 0 16px #fff); } }
-  .awoo{ position:fixed; z-index:95; pointer-events:none; font-weight:700; font-style:italic; color:#eef2ff; text-shadow:0 0 10px #9fb8ff; opacity:0; animation:awoo 1.6s ease-out var(--d) forwards; }
-  @keyframes awoo{ 0%{ opacity:0; transform:translate(0,0) scale(.6); } 20%{ opacity:1; } 100%{ opacity:0; transform:translate(var(--dx),-80px) scale(1.25); } }
   .name::before,.name::after{ text-align:left; }
   .handle{ display:block; color:#d4d4d8; text-shadow:0 1px 4px rgba(0,0,0,.9); font-size:13px; font-family:ui-monospace,Menlo,Consolas,monospace; }
   .tagline{ justify-content:flex-start; margin:8px 0 16px; color:var(--ink); font-size:15px; font-weight:600; }
@@ -625,10 +612,6 @@
         <canvas class="av-smoke" id="avSmoke" width="220" height="220" aria-hidden="true"></canvas>
         <img class="avatar" src="avatar.jpg" alt="Ảnh đại diện GZW_Wolfsamson">
       </div>
-        <button class="moonpill rise" style="--i:1" id="moonBtn" type="button" title="Bấm để sói tru">
-          <svg viewBox="-14 -14 28 28" aria-hidden="true"><circle r="12" fill="#2a2d3a"/><path id="moonLit" fill="#f1f4ff"/><circle r="12" fill="none" stroke="rgba(226,234,255,.45)"/></svg>
-          <span><small>Trăng đêm nay</small><b id="moonName">…</b></span>
-        </button>
       </div>
 
       <h1 class="name rise" id="name" data-text="GZW_Wolfsamson" style="--i:1">GZW_Wolfsamson</h1>
@@ -1262,35 +1245,6 @@
       if (ev.detail){ paws(ev.clientX, ev.clientY); }
       else { var r = b.getBoundingClientRect(); paws(r.left + r.width / 2, r.top + r.height / 2); }  /* bấm bằng bàn phím */
     }, true);
-
-    /* ---------- pha trăng thật của hôm nay ---------- */
-    function drawMoon(){
-      var CYCLE = 29.530588853, NEW = Date.UTC(2000, 0, 6, 18, 14);
-      var ph = (((Date.now() - NEW) / 86400000 / CYCLE) % 1 + 1) % 1;       /* 0 = trăng mới, 0.5 = trăng tròn */
-      var wax = ph < .5, rx = 12 * Math.abs(Math.cos(2 * Math.PI * ph));
-      var back = wax ? (ph < .25 ? 0 : 1) : (ph < .75 ? 0 : 1);
-      $('#moonLit').setAttribute('d', 'M0-12A12 12 0 0 ' + (wax ? 1 : 0) + ' 0 12A' + rx.toFixed(2) + ' 12 0 0 ' + back + ' 0-12Z');
-      var name = ph < .033 || ph > .967 ? 'Trăng mới' : ph < .216 ? 'Lưỡi liềm đầu tháng' : ph < .284 ? 'Bán nguyệt đầu tháng' :
-        ph < .466 ? 'Trăng gần tròn' : ph < .534 ? 'Trăng tròn' : ph < .716 ? 'Trăng bắt đầu khuyết' : ph < .784 ? 'Bán nguyệt cuối tháng' : 'Lưỡi liềm cuối tháng';
-      var lit = Math.round((1 - Math.cos(2 * Math.PI * ph)) * 50);
-      $('#moonName').textContent = name;
-      $('#moonBtn').setAttribute('aria-label', 'Trăng đêm nay: ' + name + ', sáng ' + lit + '%. Bấm để sói tru');
-    }
-    drawMoon(); setInterval(drawMoon, 3600000);
-    $('#moonBtn').addEventListener('click', function(){
-      var btn = this, r = btn.getBoundingClientRect();
-      btn.classList.remove('howling'); void btn.offsetWidth; btn.classList.add('howling');
-      paws(r.left + r.width / 2, r.top);
-      if (reduce) return;
-      ['Awoo', 'Awooo', 'Awoooo~'].forEach(function(word, n){
-        var el = document.createElement('span'); el.className = 'awoo'; el.textContent = word; el.setAttribute('aria-hidden', 'true');
-        el.style.left = (r.left + 8 + n * 18) + 'px'; el.style.top = (r.top - 4) + 'px';
-        el.style.fontSize = (13 + n * 3) + 'px';
-        el.style.setProperty('--d', (n * .28) + 's'); el.style.setProperty('--dx', (n * 20 - 30) + 'px');
-        el.addEventListener('animationend', function(){ this.remove(); });
-        document.body.appendChild(el);
-      });
-    });
 
     /* ---------- khói bay quanh avatar ---------- */
     (function(){
