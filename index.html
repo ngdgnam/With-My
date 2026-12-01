@@ -527,6 +527,45 @@
   .link .ico::after{ content:""; position:absolute; inset:2px; border-radius:50%; border:1.5px solid var(--c); opacity:0; pointer-events:none; }
   .link:hover .ico::after,.link:focus-visible .ico::after,.link:active .ico::after{ animation:halo 1s ease-out infinite; }
   @keyframes halo{ 0%{ opacity:.9; transform:scale(.6); } 100%{ opacity:0; transform:scale(1.45); } }
+  /* ---------- hộp thoại: sói tru dưới trăng ---------- */
+  .sheet{
+    max-height:calc(100dvh - 40px); overflow:hidden auto; padding-top:0;
+    background:linear-gradient(180deg,#1b2030 0%,#141218 46%,#0e0d11 100%); border-color:rgba(214,222,240,.35);
+    box-shadow:0 24px 70px rgba(0,0,0,.75), 0 0 34px rgba(190,205,240,.22), inset 0 0 30px rgba(190,205,240,.08);
+  }
+  .sheet .x{ z-index:3; }
+  .wolf{ display:block; width:calc(100% + 40px); margin:0 -20px 8px; height:auto; }
+  .wolf .body{ fill:#07080c; stroke:rgba(226,234,255,.55); stroke-width:.9; stroke-linejoin:round; }
+  .wolf .eye{ fill:#cfe0ff; filter:drop-shadow(0 0 3px #9fc0ff); }
+  .wolf .howl{ fill:none; stroke:#e8eeff; stroke-width:1.2; stroke-linecap:round; opacity:0; }
+  .wolf .fogline{ fill:rgba(205,215,240,.16); filter:blur(5px); }
+  .overlay.show .wolf .pack{ animation:wolfIn .9s cubic-bezier(.2,.8,.2,1) both; }
+  .overlay.show .wolf .moon{ animation:moonUp 1.2s ease-out both, moonGlow 3s ease-in-out 1.2s infinite; }
+  .overlay.show .wolf .howl{ animation:howl 2.4s ease-out calc(.8s + var(--n) * .35s) infinite; }
+  .overlay.show .wolf .eye{ animation:blink 4s linear 1s infinite; }
+  .overlay.show .wolf .star{ animation:twinkle 2.2s ease-in-out calc(var(--n) * -.5s) infinite; }
+  .overlay.show .wolf .fogline{ animation:fogMove 7s ease-in-out infinite alternate; }
+  @keyframes wolfIn{ from{ opacity:0; transform:translate(-50px,14px); } }
+  @keyframes moonUp{ from{ opacity:0; transform:translateY(28px); } }
+  @keyframes moonGlow{ 50%{ filter:drop-shadow(0 0 16px rgba(220,230,255,.95)); } }
+  @keyframes howl{ 0%{ opacity:0; transform:translate(-4px,4px); } 25%{ opacity:.85; } 100%{ opacity:0; transform:translate(20px,-14px); } }
+  @keyframes blink{ 0%,92%,100%{ opacity:1; } 95%{ opacity:0; } }
+  @keyframes twinkle{ 50%{ opacity:.15; } }
+  @keyframes fogMove{ from{ transform:translateX(-24px); } to{ transform:translateX(24px); } }
+  .sheet h2{ position:relative; text-shadow:0 0 14px rgba(200,215,255,.6); }
+  .sheet h2::after{ content:""; display:block; width:70px; height:1px; margin:8px auto 0; background:linear-gradient(90deg,transparent,#dbe4ff,transparent); }
+  .sheet .btn{
+    position:relative; overflow:hidden; background:rgba(210,222,250,.07); border:1px solid rgba(214,222,240,.22); color:var(--ink);
+    transition:transform .2s, border-color .2s, box-shadow .2s, background .2s;
+  }
+  .sheet .btn::before{ content:""; position:absolute; top:0; bottom:0; left:-60%; width:40%; background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent); transform:skewX(-18deg); transition:left .6s; }
+  .sheet .btn::after{ content:"→"; position:absolute; right:16px; top:50%; translate:0 -50%; opacity:0; transform:translateX(-6px); transition:.2s; }
+  .sheet .btn:hover,.sheet .btn:focus-visible{ transform:translateY(-2px); border-color:#dbe4ff; background:rgba(210,222,250,.14); box-shadow:0 6px 20px rgba(160,185,240,.28); }
+  .sheet .btn:hover::before,.sheet .btn:focus-visible::before{ left:120%; }
+  .sheet .btn:hover::after,.sheet .btn:focus-visible::after{ opacity:1; transform:none; }
+  .overlay.show .sheet .btn{ animation:btnIn .5s ease calc(.25s + var(--n,0) * .1s) backwards; }
+  @keyframes btnIn{ from{ opacity:0; translate:0 14px; } }
+  @media (prefers-reduced-motion:reduce){ .overlay.show .wolf *,.overlay.show .sheet .btn{ animation:none !important; } }
   .links .link:hover,.links .link:focus-visible{ background:none; border-color:transparent; box-shadow:none; }
   .link .rip{ animation-name:ripSmall; }
   @keyframes ripSmall{ to{ transform:translate(-50%,-50%) scale(6); opacity:0; } }
@@ -1161,6 +1200,23 @@
     });
 
     /* ---------- hộp thoại ---------- */
+    /* vẽ cảnh sói tru dưới trăng vào đầu mỗi hộp thoại */
+    var stars = [[18,20,1.1],[44,42,.8],[70,12,1],[188,18,1.2],[214,52,.8],[236,28,1],[168,66,.7],[30,70,.7]]
+      .map(function(p, n){ return '<circle class="star" style="--n:' + n + '" cx="' + p[0] + '" cy="' + p[1] + '" r="' + p[2] + '" fill="#fff"/>'; }).join('');
+    var WOLF_ART = '<svg class="wolf" viewBox="0 0 260 132" aria-hidden="true">' + stars +
+      '<circle class="moon" cx="148" cy="50" r="36" fill="#e9eefb" style="filter:drop-shadow(0 0 8px rgba(220,230,255,.7))"/>' +
+      '<g fill="#c3cbe0" opacity=".45"><circle cx="164" cy="40" r="7"/><circle cx="152" cy="66" r="4.5"/><circle cx="170" cy="60" r="2.5"/></g>' +
+      '<g class="pack"><g transform="translate(34 4)"><path class="body" d="M84 120 C86 108 91 100 91 90 C90 80 92 70 98 61 C103 54 108 48 116 41 L133 22 L127 23 L121 26 L137 9 C137 5 133 3 130 6 L117 15 C112 18 108 19 103 21 L83 14 C85 22 88 27 92 31 L85 34 L89 37 C83 43 80 47 78 52 L72 54 L74 59 C65 67 56 78 52 90 C49 99 50 106 52 111 C40 116 24 115 8 104 C16 120 34 126 56 120 L70 120 C66 112 68 101 77 95 C76 105 76 112 74 120 Z"/>' +
+      '<path class="eye" d="M104 29 L112 25 L109 30 Z"/></g></g>' +
+      [0, 1, 2].map(function(n){ var o = n * 6; return '<path class="howl" style="--n:' + n + '" d="M' + (176 + o) + ' ' + (4 - o / 3 + 3) + ' q' + (7 + o / 2) + ' ' + (3 + o / 3) + ' ' + (6 + o / 2) + ' ' + (13 + o / 2) + '"/>'; }).join('') +
+      '<path d="M0 132 L0 126 C40 118 62 125 96 123 C132 120 160 128 196 122 C222 118 244 124 260 121 L260 132 Z" fill="#07080c"/>' +
+      '<ellipse class="fogline" cx="110" cy="124" rx="120" ry="9"/></svg>';
+    document.querySelectorAll('.sheet').forEach(function(sh){
+      var t = document.createElement('template'); t.innerHTML = WOLF_ART;
+      sh.insertBefore(t.content.firstChild, sh.firstChild);
+      sh.querySelectorAll('.btn').forEach(function(b, n){ b.style.setProperty('--n', n); });
+    });
+
     var lastFocus = null;
     function open(id, from){ lastFocus = from; var o = $(id); o.classList.add('show'); var f = o.querySelector('a.btn,button.btn,.x'); if (f) f.focus({ preventScroll: true }); }
     function closeAll(){ document.querySelectorAll('.overlay.show').forEach(function(o){ o.classList.remove('show'); }); if (lastFocus) lastFocus.focus({ preventScroll: true }); }
