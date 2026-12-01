@@ -329,22 +329,18 @@
   .rise{ opacity:0; transform:translateY(16px); }
   body.entered .rise{ animation:rise .7s cubic-bezier(.2,.8,.2,1) forwards; animation-delay:calc(var(--i,0) * 130ms + 900ms); }
   @keyframes rise{ to{ opacity:1; transform:translateY(0); } }
-  .card{ opacity:0; transform:translateY(26px) scale(.95); filter:blur(18px); }
-  body.entered .card{ animation:cardIn 2s ease .6s forwards; }
-  @keyframes cardIn{ 60%{ opacity:.85; } to{ opacity:1; transform:none; filter:none; } }
-  /* khói cuộn lên rồi tan, để lộ dần hồ sơ */
-  .puffs{ position:fixed; inset:0; z-index:35; overflow:hidden; pointer-events:none; }
-  .puffs i{
-    position:absolute; left:var(--x); top:var(--y); width:var(--s); height:var(--s); margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
-    border-radius:50%; opacity:0; filter:blur(22px);
-    background:radial-gradient(circle at 40% 40%, rgba(244,246,250,.95), rgba(192,196,208,.6) 40%, transparent 70%);
-    animation:puff var(--t) ease-out var(--d) forwards;
+  /* hồ sơ lộ dần từ trái qua phải, theo sau làn khói */
+  @property --rv{ syntax:'<percentage>'; inherits:false; initial-value:0%; }
+  .card{ opacity:0; }
+  body.entered .card{
+    -webkit-mask-image:linear-gradient(100deg, #000 calc(var(--rv) - 45%), transparent var(--rv));
+    mask-image:linear-gradient(100deg, #000 calc(var(--rv) - 45%), transparent var(--rv));
+    animation:cardIn 2.2s cubic-bezier(.4,.1,.5,1) .8s forwards;
   }
-  @keyframes puff{
-    0%{ opacity:0; transform:translate(0,40px) scale(.35) rotate(0); }
-    25%{ opacity:1; } 60%{ opacity:.8; }
-    100%{ opacity:0; transform:translate(var(--dx),var(--dy)) scale(1.7) rotate(var(--r)); }
-  }
+  @keyframes cardIn{ 0%{ opacity:1; --rv:0%; filter:blur(10px); } 100%{ opacity:1; --rv:150%; filter:blur(0); } }
+  body.entered .card.shown{ -webkit-mask-image:none; mask-image:none; animation:none; opacity:1; filter:none; }
+  /* làn khói mờ ảo trôi ngang màn hình */
+  .smoke-sweep{ position:fixed; inset:0; z-index:35; width:100%; height:100%; pointer-events:none; }
   body.entered .card.tilt-on{ animation:none; opacity:1; transform:none; filter:none; }
 
   /* ---------- màn hình chào ---------- */
@@ -706,26 +702,64 @@
     var splash = $('#splash');
     var orientAsked = false;
     var enteredAt = 0;
+    /* vẽ một mảng khói bằng nhiễu nhiều lớp, uốn cong cho ra sợi khói */
+    function smokeTexture(seed){
+      var W = 384, H = 216, c = document.createElement('canvas'); c.width = W; c.height = H;
+      var g = c.getContext('2d'), img = g.createImageData(W, H);
+      function hash(x, y){ var v = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453; return v - Math.floor(v); }
+      function noise(x, y){
+        var i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j;
+        u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v);
+        var a = hash(i, j), b = hash(i + 1, j), d = hash(i, j + 1), e = hash(i + 1, j + 1);
+        return a + (b - a) * u + (d - a) * v + (a - b - d + e) * u * v;
+      }
+      function fbm(x, y){ var t = 0, amp = .5; for (var o = 0; o < 5; o++){ t += amp * noise(x, y); x *= 2.03; y *= 2.03; amp *= .5; } return t; }
+      for (var y = 0; y < H; y++){
+        for (var x = 0; x < W; x++){
+          var nx = x / W * 3.2, ny = y / H * 3.6;
+          var wx = fbm(nx + 5.2, ny + 1.3), wy = fbm(nx + 1.7, ny + 9.2);
+          var f = fbm(nx + 2.4 * wx, ny + 3.2 * wy);
+          var edge = Math.pow(Math.sin(Math.PI * x / (W - 1)), 1.4);   /* hai đầu dải khói mờ hẳn */
+          var a = Math.max(0, Math.min(1, (f - .28) * 2.4)) * edge, k = (y * W + x) * 4;
+          img.data[k] = 226; img.data[k + 1] = 230; img.data[k + 2] = 240; img.data[k + 3] = a * 255;
+        }
+      }
+      g.putImageData(img, 0, 0);
+      return c;
+    }
+    var smokeLayers = null;
+    function prepareSmoke(){ if (!smokeLayers) smokeLayers = [smokeTexture(1), smokeTexture(2), smokeTexture(3)]; }
+    if (!reduce) setTimeout(prepareSmoke, 100);   /* tạo sẵn để lúc bấm không bị khựng */
+
     function smoke(){
       if (reduce) return;
-      var box = document.createElement('div'); box.className = 'puffs'; box.setAttribute('aria-hidden', 'true');
-      for (var n = 0, total = innerWidth < 600 ? 20 : 38; n < total; n++){
-        var p = document.createElement('i'), x = (n + Math.random()) / total * 100;
-        var vars = {
-          x: x + '%', y: (35 + Math.random() * 70) + '%', s: (260 + Math.random() * 300) + 'px',
-          t: (1.8 + Math.random() * 1.2) + 's', d: (Math.random() * .5) + 's',
-          dx: ((x - 50) * 4 + Math.random() * 80 - 40) + 'px', dy: (-80 - Math.random() * 200) + 'px', r: (Math.random() * 120 - 60) + 'deg'
-        };
-        for (var k in vars) p.style.setProperty('--' + k, vars[k]);
-        box.appendChild(p);
-      }
-      document.body.appendChild(box);
-      setTimeout(function(){ box.remove(); }, 3800);
+      prepareSmoke();
+      var cv = document.createElement('canvas'); cv.className = 'smoke-sweep'; cv.setAttribute('aria-hidden', 'true');
+      var W = cv.width = Math.ceil(innerWidth / 2), H = cv.height = Math.ceil(innerHeight / 2), g = cv.getContext('2d');
+      document.body.appendChild(cv);
+      var DUR = 3600, start = null;
+      /* mỗi lớp: độ trễ, độ rộng, độ cao, lệch dọc, độ đậm */
+      var L = [[0, 1.9, 1.35, -.18, .85], [.1, 1.5, 1.1, .1, .7], [.18, 2.3, 1.5, -.25, .55]];
+      requestAnimationFrame(function frame(now){
+        if (start === null) start = now;
+        var t = (now - start) / DUR;
+        g.clearRect(0, 0, W, H);
+        L.forEach(function(l, i){
+          var p = Math.max(0, Math.min(1, (t - l[0]) / (1 - l[0])));
+          var e = p * p * (3 - 2 * p) * .6 + p * .4;                  /* trôi êm */
+          var w = Math.max(W, H * .9) * l[1], h = H * l[2], x = -w + (W + w) * e;
+          var y = H * l[3] + Math.sin(p * 5 + i * 2) * H * .05;
+          g.globalAlpha = l[4] * Math.min(1, p * 6, (1 - p) * 3);
+          g.drawImage(smokeLayers[i], x, y, w, h);
+        });
+        if (t < 1) requestAnimationFrame(frame); else cv.remove();
+      });
     }
     function enter(){
       if (document.body.classList.contains('entered')) return;
       document.body.classList.add('entered');
       enteredAt = Date.now(); smoke();
+      setTimeout(function(){ $('#card').classList.add('shown'); }, reduce ? 0 : 3100);
       audio.play().catch(function(){});
       if (!orientAsked && window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function'){
         orientAsked = true;
@@ -1097,7 +1131,7 @@
     var card = $('#card');
     if (hoverDev && !reduce){
       card.addEventListener('pointermove', function(ev){
-        if (!enteredAt || Date.now() - enteredAt < 2700) return;  /* chờ hồ sơ hiện xong rồi mới nghiêng */
+        if (!enteredAt || Date.now() - enteredAt < 3200) return;  /* chờ hồ sơ hiện xong rồi mới nghiêng */
         var r = card.getBoundingClientRect();
         var x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height;
         card.classList.add('tilting', 'tilt-on');
