@@ -291,6 +291,7 @@
   .dc-av{ position:relative; flex:none; width:52px; height:52px; display:grid; place-items:center; }
   .dc-av .pic{ width:42px; height:42px; border-radius:50%; object-fit:cover; }
   .dc-av .deco{ position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+  .dc-dot{ position:absolute; right:1px; bottom:1px; z-index:2; width:15px; height:15px; border-radius:50%; border:3px solid #141517; background:#747f8d; transition:background .3s; }
   .dc-names{ min-width:0; display:flex; align-items:center; flex-wrap:wrap; gap:2px 8px; }
   .dc-names b{ font-family:var(--dc-font); font-size:22px; font-weight:400; letter-spacing:.02em; line-height:1.2; overflow-wrap:anywhere; text-shadow:0 1px 4px rgba(0,0,0,.8); }
   .dc-tag{ display:inline-flex; align-items:center; gap:4px; padding:1px 6px; border-radius:6px; font-size:11.5px; font-weight:600; background:rgba(0,0,0,.45); }
@@ -315,7 +316,7 @@
   .live-kind{ font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:#bcbcc6; }
   .live-name{ font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .live-detail{ font-size:12.5px; color:#c8c8d0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .live-detail:empty{ display:none; }
+  .live-detail:empty,.live-name:empty{ display:none; }
   .live-time{ font-size:12.5px; color:#7ee2a0; font-variant-numeric:tabular-nums; }
   .live-time:empty{ display:none; }
   .live-bar{ height:4px; margin-top:6px; border-radius:4px; background:var(--line); overflow:hidden; }
@@ -326,12 +327,25 @@
 
   /* ---------- hiện dần khi vào ---------- */
   .rise{ opacity:0; transform:translateY(16px); }
-  body.entered .rise{ animation:rise .7s cubic-bezier(.2,.8,.2,1) forwards; animation-delay:calc(var(--i,0) * 90ms + 150ms); }
+  body.entered .rise{ animation:rise .7s cubic-bezier(.2,.8,.2,1) forwards; animation-delay:calc(var(--i,0) * 130ms + 900ms); }
   @keyframes rise{ to{ opacity:1; transform:translateY(0); } }
-  .card{ opacity:0; transform:scale(.97); }
-  body.entered .card{ animation:cardIn .8s cubic-bezier(.2,.8,.2,1) forwards; }
-  @keyframes cardIn{ to{ opacity:1; transform:scale(1); } }
-  body.entered .card.tilt-on{ animation:none; opacity:1; transform:none; }
+  .card{ opacity:0; transform:translateY(26px) scale(.95); filter:blur(18px); }
+  body.entered .card{ animation:cardIn 2s ease .6s forwards; }
+  @keyframes cardIn{ 60%{ opacity:.85; } to{ opacity:1; transform:none; filter:none; } }
+  /* khói cuộn lên rồi tan, để lộ dần hồ sơ */
+  .puffs{ position:fixed; inset:0; z-index:35; overflow:hidden; pointer-events:none; }
+  .puffs i{
+    position:absolute; left:var(--x); top:var(--y); width:var(--s); height:var(--s); margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+    border-radius:50%; opacity:0; filter:blur(22px);
+    background:radial-gradient(circle at 40% 40%, rgba(244,246,250,.95), rgba(192,196,208,.6) 40%, transparent 70%);
+    animation:puff var(--t) ease-out var(--d) forwards;
+  }
+  @keyframes puff{
+    0%{ opacity:0; transform:translate(0,40px) scale(.35) rotate(0); }
+    25%{ opacity:1; } 60%{ opacity:.8; }
+    100%{ opacity:0; transform:translate(var(--dx),var(--dy)) scale(1.7) rotate(var(--r)); }
+  }
+  body.entered .card.tilt-on{ animation:none; opacity:1; transform:none; filter:none; }
 
   /* ---------- màn hình chào ---------- */
   /* màn hình chào: lớp sương mờ + dấu hỏi. Rê chuột / ngón tay để lau sương, lại gần thì ? hóa tim */
@@ -339,7 +353,7 @@
     --x:-400px; --y:-400px; touch-action:none; overflow:hidden;
     position:fixed; inset:0; z-index:30; display:grid; place-items:center; width:100%; padding:24px; cursor:pointer;
     background:none; color:var(--ink);
-    transition:opacity .9s ease .35s, visibility 0s 1.25s;
+    transition:opacity 1s ease .8s, visibility 0s 1.8s;
   }
   .fog{
     position:absolute; inset:0; pointer-events:none;
@@ -350,18 +364,17 @@
   .mark{ position:relative; width:96px; height:96px; display:grid; place-items:center; animation:breathe 2.8s ease-in-out infinite; }
   .mark > *{ grid-area:1/1; transition:opacity .35s, transform .35s; }
   .mark .q{ font-family:var(--font-body); font-weight:600; font-size:44px; line-height:1; text-shadow:0 0 18px rgba(255,255,255,.65); }
-  .mark .heart{ position:relative; width:64px; height:64px; opacity:0; transform:scale(.5); }
-  .mark .heart svg{
-    position:absolute; inset:0; width:100%; height:100%; overflow:visible; fill:#f8fafc;
-    filter:drop-shadow(0 0 10px rgba(255,255,255,.7)); transition:transform .9s cubic-bezier(.2,.7,.3,1), opacity .9s;
+  /* câu chữ: hiện khi lại gần dấu hỏi, bấm vào thì từng chữ tan thành khói */
+  .mark .verse{
+    position:absolute; left:50%; top:50%; width:min(460px,84vw); translate:-50% -50%; text-align:center;
+    font-size:clamp(18px,2.6vw,23px); font-weight:600; line-height:1.6; text-shadow:0 0 16px rgba(255,255,255,.45), 0 1px 8px #000;
+    opacity:0; transform:scale(.85);
   }
-  /* hai nửa trái tim, cắt theo đường nứt zíc zắc */
-  .mark .heart .l{ clip-path:polygon(-20% -20%,50% -20%,50% 25%,42% 40%,56% 55%,45% 70%,50% 120%,-20% 120%); }
-  .mark .heart .r{ clip-path:polygon(50% -20%,120% -20%,120% 120%,50% 120%,45% 70%,56% 55%,42% 40%,50% 25%); }
+  .verse i{ display:inline-block; font-style:normal; }
   .splash.near .q,.splash:focus-visible .q,body.entered .q{ opacity:0; transform:scale(.5); }
-  .splash.near .heart,.splash:focus-visible .heart,body.entered .heart{ opacity:1; transform:scale(1); }
-  body.entered .heart .l{ transform:translate(-46px,34px) rotate(-32deg); opacity:0; }
-  body.entered .heart .r{ transform:translate(46px,42px) rotate(30deg); opacity:0; }
+  .splash.near .verse,.splash:focus-visible .verse,body.entered .verse{ opacity:1; transform:scale(1); }
+  body.entered .verse i{ animation:vanish 1.2s ease-in calc(var(--n) * 35ms) forwards; }
+  @keyframes vanish{ to{ opacity:0; filter:blur(9px); transform:translate(var(--dx), -60px) scale(1.5); } }
   body.entered .splash{ opacity:0; visibility:hidden; pointer-events:none; }
   /* câu chữ ẩn: chỉ đọc được ở vùng vừa lau */
   .secret{
@@ -371,9 +384,9 @@
     mask-image:radial-gradient(circle 150px at var(--x) var(--y), #000 0, #000 45%, transparent 100%);
   }
   .secret span{ max-width:340px; }
-  /* trái tim đập, càng lại gần càng nhanh (tốc độ chỉnh trong JavaScript) */
-  .splash.near .heart{ animation:beat 1.3s ease-in-out infinite; }
-  @keyframes beat{ 0%,40%,100%{ scale:1; } 10%{ scale:1.18; } 20%{ scale:1; } 28%{ scale:1.12; } }
+  /* câu chữ đập theo nhịp tim, càng lại gần càng nhanh (tốc độ chỉnh trong JavaScript) */
+  .splash.near .verse{ animation:beat 1.3s ease-in-out infinite; }
+  @keyframes beat{ 0%,40%,100%{ scale:1; } 10%{ scale:1.05; } 20%{ scale:1; } 28%{ scale:1.03; } }
   /* mưa trên kính */
   .drop{
     position:absolute; left:var(--x0); top:-30px; width:var(--w); height:calc(var(--w) * 1.35); pointer-events:none; opacity:0;
@@ -388,7 +401,7 @@
     0%{ transform:translateY(0); opacity:0; } 6%{ opacity:.85; } 30%{ transform:translateY(22vh); } 46%{ transform:translateY(25vh); }
     70%{ transform:translateY(62vh); } 78%{ transform:translateY(64vh); opacity:.8; } 100%{ transform:translateY(112vh); opacity:0; }
   }
-  @media (prefers-reduced-motion:reduce){ .drop{ display:none; } .splash.near .heart{ animation:none; } }
+  @media (prefers-reduced-motion:reduce){ .drop{ display:none; } .splash.near .verse{ animation:none; } }
   @keyframes breathe{ 0%,100%{ scale:1; } 50%{ scale:1.1; } }
 
   .splash[hidden]{ display:none; }
@@ -442,8 +455,8 @@
   }
   @media (prefers-reduced-motion:reduce){
     .name,.card::before,.smoke,.avatar-wrap,.avatar-ring,.avatar-ring::after,.ember,.mark,.tagline .type::after{ animation:none !important; }
-    body.entered .rise,body.entered .card{ animation:none !important; opacity:1; transform:none; }
-    .rise,.card{ opacity:1; transform:none; }
+    body.entered .rise,body.entered .card{ animation:none !important; opacity:1; transform:none; filter:none; }
+    .rise,.card{ opacity:1; transform:none; filter:none; }
   }
   /* ================= bố cục hồ sơ: biểu ngữ, avatar, nhạc, mạng xã hội ================= */
   .card{ max-width:520px; padding:0 22px 18px; text-align:left; background:rgba(14,14,16,.52); }
@@ -506,6 +519,22 @@
   .link{ display:grid; grid-template-columns:1fr; place-items:center; width:50px; height:50px; padding:0; border-radius:15px; background:none; border-color:transparent; }
   .link .ico, .link:hover .ico{ width:48px; height:48px; background:none; border:0; color:var(--ink); }
   .link .ico svg{ width:31px; height:31px; filter:drop-shadow(0 0 6px rgba(255,255,255,.35)); }
+  /* hiệu ứng icon: bồng bềnh lần lượt; rê / chạm vào thì phát sáng màu riêng, lắc và toả vòng */
+  .link{ position:relative; overflow:visible; }
+  .link .ico{ position:relative; }
+  .link .ico svg{ animation:bob 3.2s ease-in-out calc(var(--i) * -.45s) infinite; transition:color .25s, filter .25s; }
+  @keyframes bob{ 0%,100%{ translate:0 0; } 50%{ translate:0 -6px; } }
+  .link:hover .ico svg,.link:focus-visible .ico svg,.link:active .ico svg{
+    color:var(--c); filter:drop-shadow(0 0 6px var(--c)) drop-shadow(0 0 16px var(--c)); animation:wiggle .6s ease;
+  }
+  @keyframes wiggle{ 0%{ rotate:0deg; scale:1; } 25%{ rotate:-16deg; scale:1.25; } 50%{ rotate:12deg; } 75%{ rotate:-6deg; } 100%{ rotate:0deg; scale:1; } }
+  .link .ico::after{ content:""; position:absolute; inset:2px; border-radius:50%; border:1.5px solid var(--c); opacity:0; pointer-events:none; }
+  .link:hover .ico::after,.link:focus-visible .ico::after,.link:active .ico::after{ animation:halo 1s ease-out infinite; }
+  @keyframes halo{ 0%{ opacity:.9; transform:scale(.6); } 100%{ opacity:0; transform:scale(1.45); } }
+  .links .link:hover,.links .link:focus-visible{ background:none; border-color:transparent; box-shadow:none; }
+  .link .rip{ animation-name:ripSmall; }
+  @keyframes ripSmall{ to{ transform:translate(-50%,-50%) scale(6); opacity:0; } }
+  @media (prefers-reduced-motion:reduce){ .link .ico svg,.link .ico::after{ animation:none !important; } }
   .foot{ display:flex; align-items:center; flex-wrap:wrap; gap:8px 18px; padding-top:14px; border-top:1px solid var(--line); font-size:13px; font-weight:600; }
   .foot span{ display:inline-flex; align-items:center; gap:6px; font-variant-numeric:tabular-nums; }
   .foot svg{ width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
@@ -534,7 +563,6 @@
       <div class="avatar-wrap rise" style="--i:0">
         <div class="avatar-ring"></div>
         <img class="avatar" src="avatar.jpg" alt="Ảnh đại diện GZW_Wolfsamson">
-        <span class="av-dot" id="avDot" hidden></span>
       </div>
         <ul class="badges rise" style="--i:1" aria-label="Sở thích">
           <li style="color:#f9a8d4" title="Lấp lánh" aria-label="Lấp lánh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.8 5 2.9 7.2 8 8-5.100.8-7.200 3-8 8-.8-5-2.900-7.200-8-8 5.100-.8 7.200-3 8-8Z"/></svg></li>
@@ -555,14 +583,11 @@
           <i style="--x:66%;--s:2px;--t:6.5s;--d:3.3s;--dx:9px"></i><i style="--x:79%;--s:3px;--t:8.5s;--d:5s;--dx:-12px"></i>
           <i style="--x:92%;--s:2px;--t:7.5s;--d:.7s;--dx:-8px"></i>
         </div>
-        <div class="live-top">
-          <span class="st"><i id="liveDot"></i><span id="liveText">Đang kết nối…</span></span>
-          <small>Discord live</small>
-        </div>
         <div class="dc-me" id="dcMe">
           <span class="dc-av">
             <img class="pic" id="dcAv" src="avatar.jpg" alt="Avatar Discord">
             <img class="deco" id="dcDeco" alt="" hidden>
+            <span class="dc-dot" id="liveDot" role="img" hidden></span>
           </span>
           <div class="live-txt">
             <span class="dc-names">
@@ -570,7 +595,7 @@
               <span class="dc-tag" id="dcTag" hidden><img id="dcBadge" alt="" hidden><span id="dcTagText"></span></span>
             </span>
             <span class="live-kind" id="liveKind" hidden></span>
-            <span class="live-name" id="liveName">Chưa có dữ liệu</span>
+            <span class="live-name" id="liveName"></span>
             <div class="live-detail" id="liveDetail"></div>
             <div class="live-time" id="liveTime" aria-live="off"></div>
             <div class="live-bar" id="liveBarWrap" hidden><i id="liveBar"></i></div>
@@ -598,19 +623,19 @@
       </div>
 
       <nav class="links" aria-label="Liên kết">
-        <a class="link rise" style="--i:3" href="https://github.com/ngdgnam" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
+        <a class="link rise" style="--i:3;--c:#c9d1d9" href="https://github.com/ngdgnam" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
           <span class="ico"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.26-1.28-5.26-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.18 1.18a11.06 11.06 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.64 1.58.24 2.75.12 3.04.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.41-5.28 5.69.42.36.78 1.08.78 2.18 0 1.57-.02 2.84-.02 3.23 0 .31.21.67.8.56A10.51 10.51 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5z"/></svg></span>
         </a>
-        <button class="link rise" style="--i:5" id="igBtn" type="button" aria-label="Instagram" title="Instagram">
+        <button class="link rise" style="--i:5;--c:#f472b6" id="igBtn" type="button" aria-label="Instagram" title="Instagram">
           <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></span>
         </button>
-        <a class="link rise" style="--i:6" href="https://www.facebook.com/profile.php?id=100085850988039" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook">
+        <a class="link rise" style="--i:6;--c:#60a5fa" href="https://www.facebook.com/profile.php?id=100085850988039" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook">
           <span class="ico"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg></span>
         </a>
-        <button class="link rise" style="--i:7" id="tiktokBtn" type="button" aria-label="TikTok" title="TikTok">
+        <button class="link rise" style="--i:7;--c:#5eead4" id="tiktokBtn" type="button" aria-label="TikTok" title="TikTok">
           <span class="ico"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M16.6 5.82s.51.5 0 0A4.278 4.278 0 0 1 15.54 3h-3.09v12.4a2.592 2.592 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48z"/></svg></span>
         </button>
-        <button class="link rise" style="--i:8" id="wechatBtn" type="button" aria-label="WeChat" title="WeChat">
+        <button class="link rise" style="--i:8;--c:#4ade80" id="wechatBtn" type="button" aria-label="WeChat" title="WeChat">
           <span class="ico"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M8.6 3.6C4.3 3.6 1 6.4 1 9.9c0 2 1.1 3.8 2.8 5-.1.5-.5 1.6-.6 1.9-.1.3.1.3.2.2.1 0 1.6-1 2.2-1.4.6.2 1.3.3 2 .3h.2c-.1-.4-.2-.8-.2-1.2 0-3.5 3.5-6.3 7.8-6.3.3 0 .5 0 .8 0-.6-3.1-4.1-5.4-7.6-5.4zm-2.6 3.8c.6 0 1 .4 1 1s-.4 1-1 1-1-.4-1-1 .4-1 1-1zm5.2 0c.6 0 1 .4 1 1s-.4 1-1 1-1-.4-1-1 .4-1 1-1zM16 10.4c-3.6 0-6.5 2.4-6.5 5.4S12.4 21.2 16 21.2c.6 0 1.2-.1 1.7-.2.5.3 1.7 1.1 1.8 1.1.1.1.3.1.2-.2-.1-.2-.4-1.1-.5-1.5 1.4-1 2.3-2.5 2.3-4.2 0-3-2.9-5.4-6.5-5.4zm-2.2 3c.5 0 .9.4.9.9s-.4.9-.9.9-.9-.4-.9-.9.4-.9.9-.9zm4.4 0c.5 0 .9.4.9.9s-.4.9-.9.9-.9-.4-.9-.9.4-.9.9-.9z"/></svg></span>
         </button>
       </nav>
@@ -628,7 +653,7 @@
     <span class="secret" aria-hidden="true"><span>Some people leave, but the rain still sounds like them.</span></span>
     <span class="mark" id="mark" aria-hidden="true">
       <span class="q">?</span>
-      <span class="heart"><svg class="l" viewBox="0 0 100 100"><path d="M50 86C22 66 8 50 8 33C8 20 18 11 30 11c9 0 16 5 20 12c4-7 11-12 20-12c12 0 22 9 22 22c0 17-14 33-42 53Z"/></svg><svg class="r" viewBox="0 0 100 100"><path d="M50 86C22 66 8 50 8 33C8 20 18 11 30 11c9 0 16 5 20 12c4-7 11-12 20-12c12 0 22 9 22 22c0 17-14 33-42 53Z"/></svg></span>
+      <span class="verse">Mang nỗi nhớ qua thảo nguyên vắng, sói lẻ loi vẫn hướng về chân trời.</span>
     </span>
   </button>
 
@@ -680,20 +705,45 @@
     var audio = $('#bgm'); audio.volume = 0.5;
     var splash = $('#splash');
     var orientAsked = false;
+    var enteredAt = 0;
+    function smoke(){
+      if (reduce) return;
+      var box = document.createElement('div'); box.className = 'puffs'; box.setAttribute('aria-hidden', 'true');
+      for (var n = 0, total = innerWidth < 600 ? 20 : 38; n < total; n++){
+        var p = document.createElement('i'), x = (n + Math.random()) / total * 100;
+        var vars = {
+          x: x + '%', y: (35 + Math.random() * 70) + '%', s: (260 + Math.random() * 300) + 'px',
+          t: (1.8 + Math.random() * 1.2) + 's', d: (Math.random() * .5) + 's',
+          dx: ((x - 50) * 4 + Math.random() * 80 - 40) + 'px', dy: (-80 - Math.random() * 200) + 'px', r: (Math.random() * 120 - 60) + 'deg'
+        };
+        for (var k in vars) p.style.setProperty('--' + k, vars[k]);
+        box.appendChild(p);
+      }
+      document.body.appendChild(box);
+      setTimeout(function(){ box.remove(); }, 3800);
+    }
     function enter(){
       if (document.body.classList.contains('entered')) return;
       document.body.classList.add('entered');
+      enteredAt = Date.now(); smoke();
       audio.play().catch(function(){});
       if (!orientAsked && window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function'){
         orientAsked = true;
         DeviceOrientationEvent.requestPermission().then(function(r){ if (r === 'granted') listenTilt(); }).catch(function(){});
       }
-      setTimeout(function(){ splash.setAttribute('hidden',''); startTyping(); glitchLoop(); }, 1300);
+      setTimeout(function(){ splash.setAttribute('hidden',''); startTyping(); glitchLoop(); }, 2200);
     }
     splash.addEventListener('click', enter);
 
     /* ---------- lau sương + dấu hỏi hóa tim khi lại gần ---------- */
-    var heart = splash.querySelector('.heart');
+    var verse = splash.querySelector('.verse');
+    /* tách câu thành từng chữ để lúc vào trang chữ bay đi như khói */
+    var words = verse.textContent.split(' '); verse.textContent = '';
+    words.forEach(function(word, n){
+      var el = document.createElement('i'); el.textContent = word;
+      el.style.setProperty('--n', n); el.style.setProperty('--dx', (Math.random() * 90 - 45) + 'px');
+      verse.appendChild(el); verse.appendChild(document.createTextNode(' '));
+    });
     if (!reduce){
       for (var n = 0, total = innerWidth < 600 ? 12 : 24; n < total; n++){
         var drop = document.createElement('span'), t = 7 + Math.random() * 9;
@@ -710,7 +760,7 @@
       var r = $('#mark').getBoundingClientRect();
       var d = Math.hypot(ev.clientX - r.left - r.width / 2, ev.clientY - r.top - r.height / 2);
       splash.classList.toggle('near', d < 200);
-      if (heart.getAnimations) heart.getAnimations().forEach(function(a){
+      if (verse.getAnimations) verse.getAnimations().forEach(function(a){
         if (a.animationName === 'beat') a.updatePlaybackRate(1 + 2.5 * Math.max(0, 1 - d / 200));  /* gần nhất: nhanh gấp 3,5 lần */
       });
     }
@@ -813,9 +863,9 @@
     tickClock(); setInterval(tickClock, 1000);
 
     /* ---------- Discord Live Sync (Lanyard) ---------- */
-    var liveDot = $('#liveDot'), liveText = $('#liveText'), liveArt = $('#liveArt'),
+    var liveDot = $('#liveDot'), liveArt = $('#liveArt'),
         liveKind = $('#liveKind'), liveName = $('#liveName'), liveDetail = $('#liveDetail'),
-        liveBarWrap = $('#liveBarWrap'), liveBar = $('#liveBar'), avDot = $('#avDot'),
+        liveBarWrap = $('#liveBarWrap'), liveBar = $('#liveBar'),
         liveTime = $('#liveTime');
     var ST = { online: ['Online', '#3ba55d'], idle: ['Vắng mặt', '#faa81a'], dnd: ['Đừng làm phiền', '#ed4245'], offline: ['Ngoại tuyến', '#747f8d'] };
     var spotifyRange = null, actTimes = null;
@@ -870,9 +920,8 @@
     function applyPresence(d){
       applyProfile(d.discord_user);
       var s = ST[d.discord_status] || ST.offline;
-      liveDot.style.background = s[1]; liveDot.style.color = s[1];
-      avDot.style.background = s[1]; avDot.hidden = false;
-      liveText.textContent = s[0];
+      liveDot.style.background = s[1]; liveDot.hidden = false;
+      liveDot.title = s[0]; liveDot.setAttribute('aria-label', s[0]);
       var acts = d.activities || [];
       var game = acts.filter(function(a){ return KIND.hasOwnProperty(a.type); })[0];
       var custom = acts.filter(function(a){ return a.type === 4; })[0];
@@ -895,7 +944,7 @@
       } else {
         var txt = custom && custom.state;
         liveKind.textContent = txt ? 'Trạng thái' : '';
-        liveName.textContent = txt || 'Không có hoạt động';
+        liveName.textContent = txt || '';
         liveDetail.textContent = '';
         liveArt.textContent = 'ZZ';
       }
@@ -945,7 +994,11 @@
     connectLanyard();
 
     /* ---------- dòng chữ tự gõ ---------- */
-    var phrases = ['I still save you a place in a heart you no longer visit.'];
+    var phrases = [
+      'I still save you a place in a heart you no longer visit.',
+      'Một con sói lữ hành, đi qua bao thảo nguyên lặng gió.',
+      'Anh như con sói tệ hại mang theo những vết thương xấu xí.'
+    ];
     var typeEl = $('#type');
     function startTyping(){
       if (reduce){ typeEl.textContent = phrases[0]; return; }
@@ -1044,6 +1097,7 @@
     var card = $('#card');
     if (hoverDev && !reduce){
       card.addEventListener('pointermove', function(ev){
+        if (!enteredAt || Date.now() - enteredAt < 2700) return;  /* chờ hồ sơ hiện xong rồi mới nghiêng */
         var r = card.getBoundingClientRect();
         var x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height;
         card.classList.add('tilting', 'tilt-on');
