@@ -128,15 +128,6 @@
     animation:float 4.5s ease-in-out infinite;
   }
   @keyframes float{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-6px); } }
-  .avatar-ring{
-    position:absolute; inset:-7px; border-radius:50%;
-    background:conic-gradient(from 0deg, var(--accent), transparent 30%, transparent 70%, var(--accent));
-    filter:blur(2px); opacity:.9; animation:spin 6s linear infinite;
-  }
-  .avatar-ring::after{
-    content:""; position:absolute; inset:-5px; border-radius:50%;
-    border:1px solid var(--accent); opacity:0; animation:pulse 3s ease-out infinite;
-  }
   @keyframes spin{ to{ transform:rotate(360deg); } }
   @keyframes pulse{ 0%{ transform:scale(.94); opacity:.7; } 100%{ transform:scale(1.4); opacity:0; } }
   .avatar{
@@ -445,7 +436,7 @@
     .tagline{ margin-bottom:14px; }
   }
   @media (prefers-reduced-motion:reduce){
-    .name,.card::before,.smoke,.avatar-wrap,.avatar-ring,.avatar-ring::after,.ember,.tagline .type::after{ animation:none !important; }
+    .name,.card::before,.smoke,.avatar-wrap,.ember,.tagline .type::after{ animation:none !important; }
     body.entered .rise,body.entered .card{ animation:none !important; opacity:1; transform:none; filter:none; }
     .rise,.card{ opacity:1; transform:none; filter:none; }
   }
@@ -459,18 +450,23 @@
   .banner::after{ content:""; display:block; height:100%; background:linear-gradient(transparent 55%, rgba(0,0,0,.45)); }
   .head{ display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:-58px; }
   .avatar-wrap{ width:116px; margin:0; animation:none; }
-  .avatar-ring{
-    inset:-7px; background:none; filter:drop-shadow(0 0 4px rgba(255,255,255,.7)); opacity:1;
-    border:2px dashed rgba(255,255,255,.75); animation:spin 18s linear infinite;
-  }
-  .avatar-ring::after{ inset:-8px; border:1px dotted rgba(255,255,255,.6); opacity:.7; animation:spin 9s linear infinite reverse; }
-  .badges{
-    display:flex; gap:14px; padding:9px 18px; margin-bottom:4px; margin-left:auto; border-radius:99px; list-style:none;
-    background:rgba(255,255,255,.08); border:1px solid var(--line); box-shadow:0 6px 18px rgba(0,0,0,.35);
-  }
-  .badges li{ display:grid; place-items:center; }
-  .badges svg{ width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; filter:drop-shadow(0 0 5px currentColor); }
   .name{ align-self:flex-start; margin-top:14px; }
+  /* khói bay quanh avatar */
+  .av-smoke{ position:absolute; left:50%; top:50%; width:220px; height:220px; translate:-50% -55%; pointer-events:none; z-index:0; -webkit-mask-image:radial-gradient(closest-side,#000 60%,transparent 100%); mask-image:radial-gradient(closest-side,#000 60%,transparent 100%); }
+  .avatar-wrap .avatar{ position:relative; z-index:1; box-shadow:0 0 22px 4px rgba(225,230,244,.35); }
+  /* trăng đêm nay */
+  .moonpill{
+    display:flex; align-items:center; gap:10px; margin:0 0 4px auto; padding:7px 16px 7px 8px; border-radius:99px; text-align:left; cursor:pointer;
+    background:rgba(14,16,26,.55); border:1px solid rgba(214,222,240,.28); color:var(--ink); font:inherit; box-shadow:0 6px 18px rgba(0,0,0,.35);
+  }
+  .moonpill:hover,.moonpill:focus-visible{ border-color:#dbe4ff; box-shadow:0 0 22px rgba(180,200,255,.45); }
+  .moonpill svg{ flex:none; width:34px; height:34px; filter:drop-shadow(0 0 6px rgba(220,230,255,.65)); }
+  .moonpill small{ display:block; font-size:10.5px; color:#c3cadb; letter-spacing:.04em; }
+  .moonpill b{ display:block; font-size:12.5px; font-weight:600; }
+  .moonpill.howling svg{ animation:moonPulse 1.4s ease; }
+  @keyframes moonPulse{ 30%{ scale:1.35; filter:drop-shadow(0 0 16px #fff); } }
+  .awoo{ position:fixed; z-index:95; pointer-events:none; font-weight:700; font-style:italic; color:#eef2ff; text-shadow:0 0 10px #9fb8ff; opacity:0; animation:awoo 1.6s ease-out var(--d) forwards; }
+  @keyframes awoo{ 0%{ opacity:0; transform:translate(0,0) scale(.6); } 20%{ opacity:1; } 100%{ opacity:0; transform:translate(var(--dx),-80px) scale(1.25); } }
   .name::before,.name::after{ text-align:left; }
   .handle{ display:block; color:#d4d4d8; text-shadow:0 1px 4px rgba(0,0,0,.9); font-size:13px; font-family:ui-monospace,Menlo,Consolas,monospace; }
   .tagline{ justify-content:flex-start; margin:8px 0 16px; color:var(--ink); font-size:15px; font-weight:600; }
@@ -583,7 +579,7 @@
   .foot svg{ width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
   @media (max-width:420px){
     .card{ padding-inline:16px; } .banner{ margin-inline:-16px; }
-    .badges{ gap:10px; padding:8px 12px; } .links{ gap:6px; }
+    .links{ gap:6px; }
   }
   @media (prefers-reduced-motion:reduce){ .player.playing .eq i{ animation:none; } }
   /* ================= chế độ nhẹ cho điện thoại: bỏ các hiệu ứng nặng GPU ================= */
@@ -594,8 +590,7 @@
   html.lite .card::before{ animation:none; }
   html.lite .card::after,html.lite .smoke,html.lite .embers,html.lite .dc-fx{ display:none; }
   html.lite .live::before{ animation:none; filter:none; }
-  html.lite .avatar-ring,html.lite .badges svg,html.lite .link .ico svg{ filter:none; }
-  html.lite .avatar-ring::after{ animation:none; }
+  html.lite .link .ico svg{ filter:none; }
   html.lite .verse i{ animation:wordIn .9s ease calc(var(--n) * 80ms) both, hover 2.4s ease-in-out calc(var(--n) * -.32s) infinite alternate; }
   html.lite body.entered .verse i{ animation:vanishLite 1s ease-in calc(var(--n) * 30ms) forwards; }
   @keyframes vanishLite{ to{ opacity:0; transform:translate(var(--dx), -50px) scale(1.3); } }
@@ -627,15 +622,13 @@
 
       <div class="head">
       <div class="avatar-wrap rise" style="--i:0">
-        <div class="avatar-ring"></div>
+        <canvas class="av-smoke" id="avSmoke" width="220" height="220" aria-hidden="true"></canvas>
         <img class="avatar" src="avatar.jpg" alt="Ảnh đại diện GZW_Wolfsamson">
       </div>
-        <ul class="badges rise" style="--i:1" aria-label="Sở thích">
-          <li style="color:#f9a8d4" title="Lấp lánh" aria-label="Lấp lánh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.8 5 2.9 7.2 8 8-5.100.8-7.200 3-8 8-.8-5-2.900-7.200-8-8 5.100-.8 7.200-3 8-8Z"/></svg></li>
-          <li style="color:#86efac" title="Chơi game" aria-label="Chơi game"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5.500"/><path d="M7 10.500v4M5 12.500h4M15.500 11.500h.01M18 14h.01"/></svg></li>
-          <li style="color:#93c5fd" title="Âm nhạc" aria-label="Âm nhạc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></li>
-          <li style="color:#d8b4fe" title="Đêm khuya" aria-label="Đêm khuya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500Z"/></svg></li>
-        </ul>
+        <button class="moonpill rise" style="--i:1" id="moonBtn" type="button" title="Bấm để sói tru">
+          <svg viewBox="-14 -14 28 28" aria-hidden="true"><circle r="12" fill="#2a2d3a"/><path id="moonLit" fill="#f1f4ff"/><circle r="12" fill="none" stroke="rgba(226,234,255,.45)"/></svg>
+          <span><small>Trăng đêm nay</small><b id="moonName">…</b></span>
+        </button>
       </div>
 
       <h1 class="name rise" id="name" data-text="GZW_Wolfsamson" style="--i:1">GZW_Wolfsamson</h1>
@@ -1269,6 +1262,75 @@
       if (ev.detail){ paws(ev.clientX, ev.clientY); }
       else { var r = b.getBoundingClientRect(); paws(r.left + r.width / 2, r.top + r.height / 2); }  /* bấm bằng bàn phím */
     }, true);
+
+    /* ---------- pha trăng thật của hôm nay ---------- */
+    function drawMoon(){
+      var CYCLE = 29.530588853, NEW = Date.UTC(2000, 0, 6, 18, 14);
+      var ph = (((Date.now() - NEW) / 86400000 / CYCLE) % 1 + 1) % 1;       /* 0 = trăng mới, 0.5 = trăng tròn */
+      var wax = ph < .5, rx = 12 * Math.abs(Math.cos(2 * Math.PI * ph));
+      var back = wax ? (ph < .25 ? 0 : 1) : (ph < .75 ? 0 : 1);
+      $('#moonLit').setAttribute('d', 'M0-12A12 12 0 0 ' + (wax ? 1 : 0) + ' 0 12A' + rx.toFixed(2) + ' 12 0 0 ' + back + ' 0-12Z');
+      var name = ph < .033 || ph > .967 ? 'Trăng mới' : ph < .216 ? 'Lưỡi liềm đầu tháng' : ph < .284 ? 'Bán nguyệt đầu tháng' :
+        ph < .466 ? 'Trăng gần tròn' : ph < .534 ? 'Trăng tròn' : ph < .716 ? 'Trăng bắt đầu khuyết' : ph < .784 ? 'Bán nguyệt cuối tháng' : 'Lưỡi liềm cuối tháng';
+      var lit = Math.round((1 - Math.cos(2 * Math.PI * ph)) * 50);
+      $('#moonName').textContent = name;
+      $('#moonBtn').setAttribute('aria-label', 'Trăng đêm nay: ' + name + ', sáng ' + lit + '%. Bấm để sói tru');
+    }
+    drawMoon(); setInterval(drawMoon, 3600000);
+    $('#moonBtn').addEventListener('click', function(){
+      var btn = this, r = btn.getBoundingClientRect();
+      btn.classList.remove('howling'); void btn.offsetWidth; btn.classList.add('howling');
+      paws(r.left + r.width / 2, r.top);
+      if (reduce) return;
+      ['Awoo', 'Awooo', 'Awoooo~'].forEach(function(word, n){
+        var el = document.createElement('span'); el.className = 'awoo'; el.textContent = word; el.setAttribute('aria-hidden', 'true');
+        el.style.left = (r.left + 8 + n * 18) + 'px'; el.style.top = (r.top - 4) + 'px';
+        el.style.fontSize = (13 + n * 3) + 'px';
+        el.style.setProperty('--d', (n * .28) + 's'); el.style.setProperty('--dx', (n * 20 - 30) + 'px');
+        el.addEventListener('animationend', function(){ this.remove(); });
+        document.body.appendChild(el);
+      });
+    });
+
+    /* ---------- khói bay quanh avatar ---------- */
+    (function(){
+      var cv = $('#avSmoke'), g = cv.getContext('2d');
+      /* một cụm khói mềm, vẽ sẵn một lần rồi dùng lại nên rất nhẹ máy */
+      var puff = document.createElement('canvas'); puff.width = puff.height = 96;
+      var pg = puff.getContext('2d');
+      for (var k = 0; k < 14; k++){
+        var x = 26 + Math.random() * 44, y = 26 + Math.random() * 44, rad = 10 + Math.random() * 16;
+        var gr = pg.createRadialGradient(x, y, 0, x, y, rad);
+        gr.addColorStop(0, 'rgba(236,240,250,.3)'); gr.addColorStop(1, 'rgba(236,240,250,0)');
+        pg.fillStyle = gr; pg.beginPath(); pg.arc(x, y, rad, 0, 6.2832); pg.fill();
+      }
+      var parts = [], total = lite ? 22 : 36;
+      function born(age){
+        var a = Math.random() * 6.2832, d = 48 + Math.random() * 14;
+        return { x: 110 + Math.cos(a) * d, y: 121 + Math.sin(a) * d, age: age || 0, life: 2.6 + Math.random() * 2.2,
+                 size: 34 + Math.random() * 30, sway: Math.random() * 6.28, up: 12 + Math.random() * 20, turn: Math.random() - .5 };
+      }
+      for (var n = 0; n < total; n++){ var q = born(); q.age = Math.random() * q.life; parts.push(q); }
+      function draw(dt){
+        g.clearRect(0, 0, 220, 220);
+        parts.forEach(function(p, i){
+          p.age += dt; if (p.age > p.life) p = parts[i] = born();
+          var t = p.age / p.life, size = p.size * (.6 + t * .9);
+          var px = p.x + Math.sin(p.sway + p.age * 1.7) * 9 * t, py = p.y - p.up * p.age;
+          g.save(); g.globalAlpha = Math.sin(Math.PI * t) * .85;
+          g.translate(px, py); g.rotate(p.turn * p.age); g.scale(1, 1.25);
+          g.drawImage(puff, -size / 2, -size / 2, size, size); g.restore();
+        });
+      }
+      if (reduce){ draw(0); return; }
+      var last = 0;
+      requestAnimationFrame(function loop(now){
+        requestAnimationFrame(loop);
+        if (now - last < 32) return;                 /* 30 khung hình/giây là đủ mượt cho khói */
+        var dt = Math.min(.06, (now - last) / 1000); last = now;
+        if (document.body.classList.contains('entered')) draw(dt);
+      });
+    })();
 
     var lastFocus = null;
     function open(id, from){ lastFocus = from; var o = $(id); o.classList.add('show'); var f = o.querySelector('a.btn,button.btn,.x'); if (f) f.focus({ preventScroll: true }); }
