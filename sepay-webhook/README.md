@@ -40,7 +40,7 @@ curl -X POST https://domain.com/webhook \
   -H "Content-Type: application/json" \
   -H "Authorization: Apikey doi_api_key_cua_ban" \
   -d '{"id":92704,"gateway":"Vietcombank","transactionDate":"2026-12-06 14:02:37",
-       "accountNumber":"0123499999","code":null,"content":"HQMT DONATE",
+       "accountNumber":"0123499999","code":null,"content":"GZW DONATE",
        "transferType":"in","transferAmount":50000,"accumulated":19077000,
        "subAccount":null,"referenceCode":"MBVCB.3278907687","description":""}'
 ```
